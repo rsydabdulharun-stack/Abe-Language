@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VERBAL LAB — Latihan Psikotes Kemampuan Verbal Seru</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans, Fredoka (playful accents), Inter, JetBrains Mono -->
+  <!-- Google Fonts: Plus Jakarta Sans, Fredoka, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -55,9 +55,9 @@
 
     body {
       background:
-        radial-gradient(circle at 10% 8%, rgba(255, 183, 3, 0.14), transparent 28%),
-        radial-gradient(circle at 92% 12%, rgba(13, 148, 136, 0.13), transparent 32%),
-        radial-gradient(circle at 80% 88%, rgba(255, 107, 74, 0.11), transparent 32%),
+        radial-gradient(circle at 10% 8%, rgba(255, 183, 3, 0.15), transparent 28%),
+        radial-gradient(circle at 92% 12%, rgba(13, 148, 136, 0.14), transparent 32%),
+        radial-gradient(circle at 80% 88%, rgba(255, 107, 74, 0.12), transparent 32%),
         linear-gradient(180deg, #fffdf7 0%, #f4faf9 100%);
       color: var(--lab-ink);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -77,7 +77,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Playful sticker-style card elevation */
     .sticker-card {
       box-shadow: 0 6px 0 rgba(15, 23, 42, 0.05), 0 14px 28px -10px rgba(13, 148, 136, 0.12);
     }
@@ -91,7 +90,6 @@
       background-size: 18px 18px;
     }
 
-    /* Stepping stone crack & advance animations for Game 1 */
     @keyframes stoneCrack {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-7px) rotate(-1.6deg); }
@@ -123,7 +121,7 @@
       animation: floatBadge 3.2s ease-in-out infinite;
     }
 
-    /* Print Styles for Teacher Recap PDF Export */
+    /* Print Styles for Teacher Recap PDF Export (Teacher-Only View) */
     @media print {
       @page {
         size: A4 landscape;
@@ -140,7 +138,8 @@
       header,
       footer,
       #toast-container,
-      #modal-backdrop {
+      #modal-backdrop,
+      #share-code-modal {
         display: none !important;
       }
 
@@ -192,17 +191,17 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
-  <!-- Toast Notification Container (replaces alert/confirm messages) -->
+  <!-- Toast Notification Container -->
   <div
     id="toast-container"
     class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"
     aria-live="polite"
   ></div>
 
-  <!-- Custom Confirmation / PIN Modal -->
+  <!-- Custom Confirmation / Teacher PIN Modal -->
   <div
     id="modal-backdrop"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-[2px] p-4"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-4"
     role="dialog"
     aria-modal="true"
   >
@@ -232,16 +231,181 @@
     </div>
   </div>
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#e2ecea]">
+  <!-- Teacher "Share Kode" Modal (Session Code, Invitation Link, Quick Share & Recap Sync) -->
+  <div
+    id="share-code-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border-2 border-violet-200 rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 text-violet-900 text-xs font-extrabold">
+            <span>🔗</span>
+            <span>KHUSUS AKUN GURU • SHARE KODE</span>
+          </span>
+          <h3 class="font-fun text-2xl font-bold text-slate-900 mt-1.5">
+            Bagikan Kode Sesi &amp; Akses Game
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Guru Pengampu: <strong>Abdul Harun, S.Pd.</strong> (Bahasa Indonesia)
+          </p>
+        </div>
+        <button
+          id="close-share-modal-btn"
+          type="button"
+          class="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition cursor-pointer shrink-0"
+          aria-label="Tutup modal share kode"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Editable Session / Share Code Box -->
+      <div class="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="share-session-code-input" class="text-xs font-extrabold uppercase tracking-wider text-amber-950">
+            Kode Sesi / Kode Share Game
+          </label>
+          <span id="share-active-game-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-violet-800 border border-violet-200">
+            Semua Game
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="share-session-code-input"
+            type="text"
+            maxlength="24"
+            class="flex-1 px-4 py-2.5 rounded-2xl border-2 border-amber-300 bg-white font-mono-num font-bold text-base text-slate-900 uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+            placeholder="VL-HARUN-01"
+          />
+          <button
+            id="btn-randomize-share-code"
+            type="button"
+            class="px-3.5 py-2.5 rounded-2xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold transition cursor-pointer"
+          >
+            🎲 Acak Kode
+          </button>
+          <button
+            id="btn-save-share-code"
+            type="button"
+            class="px-4 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold transition cursor-pointer"
+          >
+            Simpan
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button
+            id="btn-copy-share-code"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer"
+          >
+            📋 Salin Kode Sesi
+          </button>
+          <button
+            id="btn-copy-invite-link"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer"
+          >
+            🔗 Salin Tautan Siswa (?kode=...)
+          </button>
+          <button
+            id="btn-copy-wa-message"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+          >
+            💬 Salin Teks Kelas / WA
+          </button>
+          <button
+            id="btn-native-share"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer"
+          >
+            📤 Share Langsung
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Invitation Link -->
+      <div>
+        <div class="text-xs font-bold text-slate-600 mb-1">Tautan Undangan Siswa (Otomatis Mengisi Kode Sesi):</div>
+        <div
+          id="share-invite-url-preview"
+          class="p-3 rounded-2xl bg-slate-100 border border-slate-200 font-mono-num text-xs text-slate-700 break-all"
+        ></div>
+      </div>
+
+      <!-- Teacher PIN Info & Quick Change -->
+      <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-violet-950">🔐 Kode Akses Guru (PIN Guru)</span>
+          <span class="font-mono-num font-bold text-violet-700">Default: 1234</span>
+        </div>
+        <p class="text-[11px] text-slate-600">
+          Siswa tidak memiliki akses ke Panel Rekap Guru maupun pengunduhan Excel/PDF. Hanya pemegang PIN Guru yang dapat membuka Akun Guru &amp; Rekap Nilai.
+        </p>
+        <div class="flex items-center gap-2 pt-1">
+          <input
+            id="share-new-pin-input"
+            type="text"
+            maxlength="12"
+            placeholder="Ganti PIN Guru (opsional)"
+            class="flex-1 px-3 py-2 rounded-xl border border-violet-300 bg-white font-mono-num text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+          />
+          <button
+            id="btn-update-teacher-pin"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Update PIN
+          </button>
+        </div>
+      </div>
+
+      <!-- Cross-Device Recap Transfer (JSON Package Export / Import for Teacher) -->
+      <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2.5">
+        <div class="text-xs font-extrabold text-teal-950">
+          📦 Paket Sinkronisasi Rekap Nilai (Khusus Guru — Perangkat Statis / GitHub Pages)
+        </div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          Karena aplikasi berjalan lokal/statis di browser tanpa server pusat, guru dapat mengekspor paket JSON rekap dari satu perangkat dan mengimpornya ke perangkat guru utama untuk digabung ke tabel rekap.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="btn-export-recap-package"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition cursor-pointer"
+          >
+            ⬇️ Ekspor Paket Rekap (.json)
+          </button>
+          <button
+            id="btn-import-recap-package-trigger"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-teal-100 text-teal-900 border border-teal-300 text-xs font-bold transition cursor-pointer"
+          >
+            ⬆️ Impor Paket Rekap (.json)
+          </button>
+          <input id="recap-json-file-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TOP NAVIGATION BAR (ADAPTIVE PER ROLE: STUDENT VS TEACHER)
+       ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-[#e2ecea] no-print">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2.5">
-      <!-- Brand Logo + Teacher Badge -->
-      <div class="flex flex-wrap items-center gap-2.5">
+      <!-- Brand Logo + Role Badge + Guru Pengampu -->
+      <div class="flex flex-wrap items-center gap-2">
         <button
           id="brand-home-btn"
           type="button"
           class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none"
-          title="Kembali ke Beranda / Hub VERBAL LAB"
+          title="Kembali ke Beranda VERBAL LAB"
         >
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 via-emerald-500 to-amber-400 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition">
             <span class="font-fun text-xl font-bold leading-none">V!</span>
@@ -251,39 +415,81 @@
               <span class="font-fun font-bold tracking-tight text-slate-900 text-lg sm:text-xl">
                 VERBAL LAB
               </span>
-              <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                ✨ Seru &amp; Fresh
+              <span
+                id="header-role-badge"
+                class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300"
+              >
+                🎒 Mode Siswa
               </span>
             </div>
             <p class="text-[11px] text-slate-500 hidden md:block leading-none mt-0.5">
-              Mainkan Logika Kata &amp; Penalaran Verbal Setiap Hari
+              Guru Bahasa Indonesia: <strong class="text-slate-700">Abdul Harun, S.Pd.</strong>
             </p>
           </div>
         </button>
 
-        <!-- Guru Pengampu Badge in Header -->
+        <!-- Active Session Code Pill -->
         <div
-          class="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/90 border border-teal-200/90 text-xs text-teal-950"
-          title="Guru Pengampu Mata Pelajaran Bahasa Indonesia"
+          id="header-session-code-pill"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-xs text-teal-950"
+          title="Kode Sesi Aktif"
         >
-          <span>📘</span>
-          <span class="text-teal-700 font-medium">Guru Bahasa Indonesia:</span>
-          <strong class="font-bold text-teal-950">Abdul Harun, S.Pd.</strong>
+          <span>🏷️ Kode:</span>
+          <strong id="header-session-code-text" class="font-mono-num font-bold text-teal-800">VL-HARUN-01</strong>
         </div>
       </div>
 
       <!-- Right Action Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Active Student Pill (when logged in) -->
+        <!-- Active Student Pill (Only in Student Mode when logged in) -->
         <div
           id="header-student-pill"
           class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50/90 border border-amber-200 text-xs text-slate-800"
         >
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="header-student-name" class="font-bold text-slate-900 max-w-[130px] truncate"></span>
+          <span id="header-student-name" class="font-bold text-slate-900 max-w-[125px] truncate"></span>
           <span class="text-amber-400">•</span>
           <span id="header-student-class" class="font-mono-num text-slate-700 font-semibold"></span>
         </div>
+
+        <!-- Teacher-Only Controls (Visible ONLY when authenticated as Guru) -->
+        <div id="teacher-header-controls" class="hidden items-center gap-1.5 sm:gap-2">
+          <button
+            id="header-share-code-btn"
+            type="button"
+            class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-950 transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
+          >
+            <span>🔗</span>
+            <span>Share Kode</span>
+          </button>
+
+          <button
+            id="header-teacher-recap-btn"
+            type="button"
+            class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
+          >
+            <span>📊</span>
+            <span class="hidden sm:inline">Rekap Guru</span>
+          </button>
+
+          <button
+            id="header-teacher-logout-btn"
+            type="button"
+            class="px-3 py-2 rounded-2xl text-xs font-bold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 transition cursor-pointer"
+            title="Keluar dari Akun Guru"
+          >
+            Keluar Guru
+          </button>
+        </div>
+
+        <!-- Hub Button (Shown when in game/summary/teacher/login) -->
+        <button
+          id="nav-hub-btn"
+          type="button"
+          class="hidden px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border border-[#e2ecea] bg-white hover:bg-teal-50 text-teal-900 transition cursor-pointer"
+        >
+          🎮 Hub Game
+        </button>
 
         <!-- Sound Mute/Unmute Toggle -->
         <button
@@ -301,25 +507,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
           </svg>
         </button>
-
-        <!-- Hub Button (shown when not in identity or hub) -->
-        <button
-          id="nav-hub-btn"
-          type="button"
-          class="hidden px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border border-[#e2ecea] bg-white hover:bg-teal-50 text-teal-900 transition cursor-pointer"
-        >
-          🎮 Hub Game
-        </button>
-
-        <!-- Teacher Recap Panel Button -->
-        <button
-          id="nav-teacher-btn"
-          type="button"
-          class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer"
-        >
-          <span>📊</span>
-          <span>Panel Rekap Guru</span>
-        </button>
       </div>
     </div>
   </header>
@@ -328,19 +515,16 @@
   <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- =====================================================================
-         VIEW 1: STUDENT IDENTITY GATE (ALUR IDENTITAS PEMAIN)
+         VIEW 1: STUDENT IDENTITY & ROLE GATE
          ===================================================================== -->
-    <section id="view-identity" class="max-w-2xl mx-auto">
+    <section id="view-identity" class="max-w-2xl mx-auto space-y-5">
       <div class="bg-white border-2 border-[#e2ecea] rounded-3xl sticker-card overflow-hidden">
         <!-- Playful Gradient Banner -->
-        <div class="bg-gradient-to-r from-teal-500 via-emerald-500 to-amber-400 px-6 sm:px-8 py-7 text-white relative">
+        <div class="bg-gradient-to-r from-teal-500 via-emerald-500 to-amber-400 px-6 sm:px-8 py-7 text-white">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-xs text-xs font-bold">
-              <span>🚀</span>
-              <span>Siap Main • Langkah 1</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/25 text-xs font-semibold">
-              <span>✍️ Guru: Abdul Harun, S.Pd.</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 text-xs font-bold">
+              <span>🎒</span>
+              <span>Masuk Akun Siswa</span>
             </span>
           </div>
 
@@ -348,16 +532,16 @@
             Yuk Mulai di VERBAL LAB!
           </h1>
           <p class="mt-2 text-sm sm:text-base text-white/95 leading-relaxed">
-            Asah otak verbalmu lewat 3 mini-game seru—<strong>Analogi</strong>, <strong>Sinonimi &amp; Antonim Duel</strong>, dan <strong>Silogisme Detektif</strong>. Isi identitas dulu biar skor langsung tercatat!
+            Latihan psikotes verbal seru: <strong>Analogi</strong>, <strong>Sinonimi &amp; Antonim Duel</strong>, dan <strong>Silogisme Detektif</strong>. Isi identitas siswamu untuk mulai bermain dan melihat skormu sendiri.
           </p>
         </div>
 
-        <!-- Identity Form -->
+        <!-- Student Identity Form -->
         <form id="identity-form" class="p-6 sm:p-8 space-y-5" novalidate>
           <!-- Nama Lengkap (Wajib) -->
           <div>
             <label for="input-nama" class="block text-sm font-bold text-slate-800 mb-1.5">
-              Nama Lengkap <span class="text-[#ff6b4a]">*</span>
+              Nama Lengkap Siswa <span class="text-[#ff6b4a]">*</span>
             </label>
             <input
               id="input-nama"
@@ -368,7 +552,7 @@
               class="w-full px-4 py-3 rounded-2xl border-2 border-[#dce6e4] bg-amber-50/30 focus:bg-white focus:outline-none focus:ring-4 focus:ring-teal-500/15 focus:border-teal-500 text-sm sm:text-base text-slate-900 transition"
             />
             <p id="error-nama" class="mt-1 text-xs font-semibold text-rose-600 hidden">
-              Nama lengkap wajib diisi sebelum masuk ke Hub.
+              Nama lengkap wajib diisi sebelum masuk sebagai siswa.
             </p>
           </div>
 
@@ -385,7 +569,6 @@
               placeholder="Contoh: X RPL 3, XII TSM, XI TKR 1, XII MP 2"
               class="w-full px-4 py-3 rounded-2xl border-2 border-[#dce6e4] bg-amber-50/30 focus:bg-white focus:outline-none focus:ring-4 focus:ring-teal-500/15 focus:border-teal-500 text-sm sm:text-base text-slate-900 transition"
             />
-            <!-- Quick suggestion chips -->
             <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-semibold text-slate-500 mr-1">Klik cepat:</span>
               <button type="button" data-class-chip="X RPL 3" class="class-chip px-3 py-1 rounded-full text-xs font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer">
@@ -402,7 +585,7 @@
               </button>
             </div>
             <p id="error-kelas" class="mt-1 text-xs font-semibold text-rose-600 hidden">
-              Kelas / Jurusan wajib diisi agar rekap guru terkelompok rapi.
+              Kelas / Jurusan wajib diisi agar catatan latihanmu rapi.
             </p>
           </div>
 
@@ -423,16 +606,30 @@
             />
           </div>
 
+          <!-- Kode Sesi dari Guru (Opsional / Auto-filled via ?kode=...) -->
+          <div class="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200">
+            <label for="input-student-session-code" class="block text-xs font-extrabold text-teal-950 mb-1">
+              Kode Sesi dari Guru (Opsional)
+            </label>
+            <input
+              id="input-student-session-code"
+              type="text"
+              maxlength="24"
+              placeholder="Contoh: VL-HARUN-01"
+              class="w-full px-3.5 py-2 rounded-xl border border-teal-300 bg-white font-mono-num font-bold text-sm text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-teal-500/25"
+            />
+          </div>
+
           <!-- Submit CTA -->
           <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <p class="text-xs text-slate-500">
-              Skor otomatis tersimpan di browser untuk rekap <strong>Abdul Harun, S.Pd.</strong>
+              Mode Siswa hanya menampilkan skor latihanmu sendiri (rekap nilai &amp; ekspor khusus Guru).
             </p>
             <button
               type="submit"
               class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#ff6b4a] to-amber-500 hover:from-[#e65130] hover:to-amber-600 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Masuk ke Hub Seru</span>
+              <span>Masuk Sebagai Siswa</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
@@ -440,23 +637,113 @@
           </div>
         </form>
       </div>
+
+      <!-- Separate Teacher Login Trigger Card (Clean, No PIN or Teacher Name Hint) -->
+      <div class="bg-white/95 border-2 border-violet-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-violet-800 uppercase tracking-wider">🔐 Akses Terpisah</span>
+          <h2 class="font-fun text-lg font-bold text-slate-900 mt-0.5">
+            Masuk Akun Guru
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Mainkan game dalam Mode Guru, lakukan <strong>Share Kode</strong>, dan buka <strong>Panel Rekap Nilai</strong> (Excel &amp; PDF).
+          </p>
+        </div>
+        <button
+          id="open-teacher-login-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0 cursor-pointer"
+        >
+          🔑 Masuk Akun Guru
+        </button>
+      </div>
     </section>
 
     <!-- =====================================================================
-         VIEW 2: MAIN HUB (MENU HUB UTAMA)
+         VIEW 1B: TEACHER LOGIN VIEW (GURU/KODE + PIN — NO HINTS ON SCREEN)
+         ===================================================================== -->
+    <section id="view-teacher-login" class="hidden max-w-lg mx-auto">
+      <div class="bg-white border-2 border-violet-200 rounded-3xl sticker-card overflow-hidden">
+        <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-teal-600 px-6 py-6 text-white">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">
+            <span>🔐</span>
+            <span>Autentikasi Guru</span>
+          </span>
+          <h2 class="font-fun text-2xl sm:text-3xl font-bold">
+            Masuk Akun Guru
+          </h2>
+          <p class="text-xs sm:text-sm text-white/90 mt-1">
+            Masukkan identitas guru dan PIN untuk mengakses Panel Rekap Nilai dan Share Kode.
+          </p>
+        </div>
+
+        <form id="teacher-login-form" class="p-6 sm:p-7 space-y-4" novalidate>
+          <div>
+            <label for="teacher-code-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+              Guru / Kode
+            </label>
+            <input
+              id="teacher-code-input"
+              type="text"
+              required
+              autocomplete="username"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-violet-200 bg-violet-50/30 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/15 focus:border-violet-600 text-sm sm:text-base font-semibold text-slate-900 transition"
+            />
+          </div>
+
+          <div>
+            <label for="teacher-pin-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+              PIN Guru
+            </label>
+            <input
+              id="teacher-pin-input"
+              type="password"
+              required
+              autocomplete="current-password"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-violet-200 bg-violet-50/30 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/15 focus:border-violet-600 font-mono-num text-base font-bold text-slate-900 transition"
+            />
+            <p id="teacher-login-error" class="mt-1.5 text-xs font-bold text-rose-600 hidden">
+              Guru / Kode atau PIN tidak sesuai. Silakan coba lagi.
+            </p>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <button
+              id="teacher-login-back-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition cursor-pointer"
+            >
+              ← Kembali ke Mode Siswa
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              Masuk Akun Guru →
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: MAIN HUB (ADAPTIVE FOR STUDENT VS TEACHER)
          ===================================================================== -->
     <section id="view-hub" class="hidden space-y-6">
-      <!-- Active Student Banner + Guru Bahasa Indonesia Pill -->
+      <!-- Active Account Banner -->
       <div class="bg-white border-2 border-[#e2ecea] rounded-3xl p-5 sm:p-6 sticker-card fun-dot-bg">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div class="flex items-start sm:items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-fun font-bold text-2xl flex items-center justify-center shrink-0 shadow-sm animate-float-soft">
+            <div
+              id="hub-avatar-box"
+              class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-fun font-bold text-2xl flex items-center justify-center shrink-0 shadow-sm animate-float-soft"
+            >
               <span id="hub-avatar-initial">S</span>
             </div>
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                  🌟 Pemain Aktif
+                <span id="hub-role-tag" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  🎒 Akun Siswa
                 </span>
                 <span id="hub-student-absen" class="text-xs font-mono-num text-slate-500"></span>
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300">
@@ -464,38 +751,62 @@
                 </span>
               </div>
               <h1 id="hub-student-name" class="font-fun text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-                Nama Siswa
+                Nama Pengguna
               </h1>
-              <p class="text-sm text-slate-600">
+              <p id="hub-student-subline" class="text-sm text-slate-600">
                 Kelas / Jurusan: <span id="hub-student-class" class="font-bold text-teal-800"></span>
               </p>
             </div>
           </div>
 
+          <!-- Action Buttons: Different for Student vs Teacher -->
           <div class="flex flex-wrap items-center gap-2.5">
-            <button
-              id="edit-identity-btn"
-              type="button"
-              class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 border-[#dce6e4] bg-white hover:bg-amber-50 text-slate-700 transition flex items-center gap-1.5 cursor-pointer"
-            >
-              <span>✏️</span>
-              <span>Ganti Identitas</span>
-            </button>
-            <button
-              id="hub-teacher-btn"
-              type="button"
-              class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white transition flex items-center gap-1.5 shadow-xs cursor-pointer"
-            >
-              <span>📊</span>
-              <span>Panel Rekap Guru</span>
-            </button>
+            <!-- Student Actions -->
+            <div id="hub-student-actions" class="flex flex-wrap items-center gap-2">
+              <button
+                id="edit-identity-btn"
+                type="button"
+                class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 border-[#dce6e4] bg-white hover:bg-amber-50 text-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>✏️</span>
+                <span>Ganti Identitas Siswa</span>
+              </button>
+              <button
+                id="hub-open-teacher-login-btn"
+                type="button"
+                class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-violet-100 hover:bg-violet-200 text-violet-900 border border-violet-300 transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>🔐</span>
+                <span>Akun Guru</span>
+              </button>
+            </div>
+
+            <!-- Teacher Actions -->
+            <div id="hub-teacher-actions" class="hidden flex-wrap items-center gap-2">
+              <button
+                id="hub-share-code-btn"
+                type="button"
+                class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-950 transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              >
+                <span>🔗</span>
+                <span>Share Kode Game</span>
+              </button>
+              <button
+                id="hub-teacher-btn"
+                type="button"
+                class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <span>📊</span>
+                <span>Panel Rekap Nilai</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- Personal Summary Strip -->
         <div class="mt-5 pt-5 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-white rounded-2xl p-3.5 border border-[#e2ecea]">
-            <div class="text-[11px] font-semibold text-slate-500">Sesi Selesai (Kamu)</div>
+            <div class="text-[11px] font-semibold text-slate-500">Sesi Selesai</div>
             <div id="hub-my-sessions" class="text-xl font-extrabold font-mono-num text-slate-900 mt-0.5">0</div>
           </div>
           <div class="bg-white rounded-2xl p-3.5 border border-[#e2ecea]">
@@ -550,7 +861,7 @@
               </div>
             </div>
 
-            <div class="mt-6 pt-4 border-t border-slate-100">
+            <div class="mt-6 pt-4 border-t border-slate-100 space-y-2">
               <button
                 type="button"
                 data-start-game="analogi"
@@ -558,6 +869,13 @@
               >
                 <span>Main Jembatan Makna</span>
                 <span>→</span>
+              </button>
+              <button
+                type="button"
+                data-teacher-share-game="analogi"
+                class="teacher-only-card-btn hidden w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs transition cursor-pointer"
+              >
+                🔗 Share Kode Game Analogi
               </button>
             </div>
           </article>
@@ -587,7 +905,7 @@
               </div>
             </div>
 
-            <div class="mt-6 pt-4 border-t border-slate-100">
+            <div class="mt-6 pt-4 border-t border-slate-100 space-y-2">
               <button
                 type="button"
                 data-start-game="sinonimAntonim"
@@ -595,6 +913,13 @@
               >
                 <span>Main Cermin Kata</span>
                 <span>⚡</span>
+              </button>
+              <button
+                type="button"
+                data-teacher-share-game="sinonimAntonim"
+                class="teacher-only-card-btn hidden w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs transition cursor-pointer"
+              >
+                🔗 Share Kode Game Cermin Kata
               </button>
             </div>
           </article>
@@ -623,7 +948,7 @@
               </div>
             </div>
 
-            <div class="mt-6 pt-4 border-t border-slate-100">
+            <div class="mt-6 pt-4 border-t border-slate-100 space-y-2">
               <button
                 type="button"
                 data-start-game="silogisme"
@@ -632,34 +957,41 @@
                 <span>Main Kasus Logika</span>
                 <span>🔍</span>
               </button>
+              <button
+                type="button"
+                data-teacher-share-game="silogisme"
+                class="teacher-only-card-btn hidden w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs transition cursor-pointer"
+              >
+                🔗 Share Kode Game Silogisme
+              </button>
             </div>
           </article>
         </div>
       </div>
 
-      <!-- Recent Personal History Table -->
+      <!-- Recent History Table (Own history for student; or filterable history for teacher) -->
       <div class="bg-white border-2 border-[#e2ecea] rounded-3xl p-5 sm:p-6 sticker-card">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
-            <h3 class="font-fun text-lg sm:text-xl font-bold text-slate-900">
-              Riwayat Main Terakhirmu 🏆
+            <h3 id="hub-history-heading" class="font-fun text-lg sm:text-xl font-bold text-slate-900">
+              Riwayat Latihanmu 🏆
             </h3>
-            <p class="text-xs text-slate-500">
-              Otomatis masuk ke rekap nilai guru (Abdul Harun, S.Pd.).
+            <p id="hub-history-sub" class="text-xs text-slate-500">
+              Menampilkan skor latihan milikmu sendiri (rekap kelas &amp; ekspor khusus Guru).
             </p>
           </div>
           <button
             id="hub-view-all-recap-btn"
             type="button"
-            class="text-xs font-bold text-violet-700 hover:text-violet-900 underline underline-offset-2 self-start sm:self-auto cursor-pointer"
+            class="hidden text-xs font-bold text-violet-700 hover:text-violet-900 underline underline-offset-2 self-start sm:self-auto cursor-pointer"
           >
             Buka Panel Rekap Guru →
           </button>
         </div>
 
         <div id="hub-recent-empty" class="text-center py-8 px-4 rounded-2xl bg-amber-50/40 border-2 border-dashed border-amber-200">
-          <p class="text-sm font-semibold text-slate-700">Belum ada sesi permainan untuk identitas ini.</p>
-          <p class="text-xs text-slate-500 mt-1">Klik salah satu kartu game di atas untuk mulai mengumpulkan skor!</p>
+          <p class="text-sm font-semibold text-slate-700">Belum ada sesi permainan tercatat.</p>
+          <p class="text-xs text-slate-500 mt-1">Klik salah satu kartu game di atas untuk mulai bermain!</p>
         </div>
 
         <div id="hub-recent-table-wrap" class="hidden overflow-x-auto">
@@ -668,6 +1000,7 @@
               <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
                 <th class="py-2.5 pr-3 font-bold">Waktu</th>
                 <th class="py-2.5 px-3 font-bold">Game</th>
+                <th class="py-2.5 px-3 font-bold">Kode</th>
                 <th class="py-2.5 px-3 font-bold">Benar</th>
                 <th class="py-2.5 px-3 font-bold">Akurasi</th>
                 <th class="py-2.5 pl-3 font-bold text-right">Skor</th>
@@ -680,7 +1013,7 @@
     </section>
 
     <!-- =====================================================================
-         VIEW 3: ACTIVE GAME ARENA (SHARED SHELL FOR ALL 3 MINI-GAMES)
+         VIEW 3: ACTIVE GAME ARENA (SHARED SHELL FOR STUDENT & TEACHER MODE)
          ===================================================================== -->
     <section id="view-game" class="hidden max-w-4xl mx-auto space-y-5">
       <!-- Top Game HUD -->
@@ -695,14 +1028,23 @@
               <span>← Hub</span>
             </button>
             <div>
-              <h2 id="game-title-heading" class="font-fun text-lg sm:text-xl font-bold text-slate-900 leading-tight">
-                Judul Game
-              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="game-title-heading" class="font-fun text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                  Judul Game
+                </h2>
+                <button
+                  id="game-share-code-btn"
+                  type="button"
+                  class="hidden px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 hover:bg-amber-500 text-slate-950 transition cursor-pointer"
+                >
+                  🔗 Share Kode
+                </button>
+              </div>
               <p id="game-subtitle-text" class="text-xs text-slate-500">Subjudul</p>
             </div>
           </div>
 
-          <!-- Metrics: Question Progress, Streak, Score, Timer -->
+          <!-- Metrics -->
           <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <div class="px-3 py-1.5 rounded-2xl bg-slate-100 border border-slate-200 text-center">
               <div class="text-[10px] uppercase font-bold text-slate-500">Soal</div>
@@ -736,7 +1078,7 @@
         </div>
       </div>
 
-      <!-- Game 1 Specific Visual: Bridge Stepping Stones ("Jembatan Makna") -->
+      <!-- Game 1 Specific Visual: Bridge Stepping Stones -->
       <div
         id="bridge-visual-panel"
         class="hidden bg-white border-2 border-teal-200 rounded-3xl p-4 sm:p-5 sticker-card"
@@ -791,14 +1133,14 @@
     </section>
 
     <!-- =====================================================================
-         VIEW 4: SESSION SUMMARY CARD (RINGKASAN SESI)
+         VIEW 4: SESSION SUMMARY CARD (STUDENT OWN RESULT VS TEACHER MODE)
          ===================================================================== -->
     <section id="view-summary" class="hidden max-w-2xl mx-auto">
       <div class="bg-white border-2 border-[#e2ecea] rounded-3xl sticker-card overflow-hidden">
         <div class="bg-gradient-to-r from-teal-500 via-violet-600 to-[#ff6b4a] px-6 sm:px-8 py-7 text-white">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 text-white text-xs font-bold mb-2">
             <span>🎉</span>
-            <span id="summary-saved-badge">Tersimpan Otomatis ke Rekap Guru</span>
+            <span id="summary-saved-badge">Skor Sesi Tercatat</span>
           </div>
           <h2 class="font-fun text-3xl sm:text-4xl font-bold">
             Keren! Sesi Selesai
@@ -807,7 +1149,6 @@
         </div>
 
         <div class="p-6 sm:p-8 space-y-6">
-          <!-- Participant Info -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 text-sm">
             <div>
               <span class="text-slate-500">Pemain:</span>
@@ -819,7 +1160,6 @@
             </div>
           </div>
 
-          <!-- Score & Metrics Grid -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <div class="p-4 rounded-2xl bg-teal-50 border-2 border-teal-200 text-center">
               <div class="text-xs font-bold text-teal-800">Skor Akhir</div>
@@ -839,7 +1179,6 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
             <button
               id="summary-replay-btn"
@@ -857,10 +1196,19 @@
               <span>🎮 Ke Hub Game</span>
             </button>
 
+            <!-- Teacher-Only Buttons on Summary -->
+            <button
+              id="summary-share-btn"
+              type="button"
+              class="hidden flex-1 py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-sm transition items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>🔗 Share Kode</span>
+            </button>
+
             <button
               id="summary-teacher-btn"
               type="button"
-              class="flex-1 py-3 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+              class="hidden flex-1 py-3 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>📊 Rekap Guru</span>
             </button>
@@ -870,10 +1218,10 @@
     </section>
 
     <!-- =====================================================================
-         VIEW 5: TEACHER RECAP PANEL (PANEL REKAP GURU + EXCEL + PDF)
+         VIEW 5: TEACHER RECAP PANEL (STRICTLY TEACHER-ONLY VIEW)
          ===================================================================== -->
     <section id="view-teacher" class="hidden space-y-6">
-      <!-- Dedicated Print Header (Visible ONLY when printing / exporting PDF) -->
+      <!-- Dedicated Print Header -->
       <div class="print-only-header">
         <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;">
           <div>
@@ -894,30 +1242,36 @@
         </div>
       </div>
 
-      <!-- Teacher Header + Guru Pengampu Card + Export Controls -->
+      <!-- Teacher Header + Share Code + Export Controls -->
       <div class="bg-white border-2 border-[#e2ecea] rounded-3xl p-5 sm:p-6 sticker-card print-card">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold mb-2 no-print">
-              <span>📘 Guru Mapel Bahasa Indonesia: <strong>Abdul Harun, S.Pd.</strong></span>
-              <span class="text-teal-400">•</span>
-              <span class="font-mono-num">PIN Default: 1234</span>
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-950 text-xs font-bold mb-2 no-print">
+              <span>🔐 Akun Guru Aktif</span>
+              <span>•</span>
+              <span>Guru Bahasa Indonesia: <strong>Abdul Harun, S.Pd.</strong></span>
             </div>
             <h1 class="font-fun text-2xl sm:text-3xl font-bold text-slate-900">
               Panel Rekap Nilai Guru 📊
             </h1>
             <p class="text-sm text-slate-600 mt-0.5">
-              Guru Pengampu: <strong class="text-slate-900">Abdul Harun, S.Pd.</strong> (Mata Pelajaran Bahasa Indonesia) — Filter nilai siswa, unduh Excel (.xlsx), atau cetak laporan PDF.
+              Guru Pengampu: <strong class="text-slate-900">Abdul Harun, S.Pd.</strong> (Bahasa Indonesia) — Kelola kode sesi, filter nilai, unduh Excel, atau cetak PDF.
             </p>
           </div>
 
-          <!-- Export & Utility Buttons -->
           <div class="flex flex-wrap items-center gap-2 no-print">
+            <button
+              id="teacher-open-share-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>🔗 Share Kode</span>
+            </button>
+
             <button
               id="btn-seed-demo"
               type="button"
               class="px-3.5 py-2 rounded-2xl text-xs font-bold border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-950 transition cursor-pointer"
-              title="Tambahkan data contoh siswa untuk uji coba filter, Excel, dan PDF"
             >
               + Data Contoh
             </button>
@@ -940,14 +1294,14 @@
           </div>
         </div>
 
-        <!-- Optional PIN Lock Toggle Bar -->
+        <!-- PIN Lock Toggle Bar -->
         <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 no-print">
           <div class="flex items-center gap-2.5 text-xs text-slate-600">
             <span class="font-bold text-slate-800">Kunci Pengaman Hapus/Reset (PIN):</span>
             <span id="pin-status-badge" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
               Terbuka
             </span>
-            <span class="text-slate-400 hidden sm:inline">• PIN bawaan: <code class="font-mono-num">1234</code></span>
+            <span class="text-slate-400 hidden sm:inline">• PIN Guru aktif: <code id="teacher-active-pin-display" class="font-mono-num">1234</code></span>
           </div>
 
           <button
@@ -983,7 +1337,6 @@
       <!-- Filter & Batch Action Toolbar -->
       <div class="bg-white border-2 border-[#e2ecea] rounded-3xl p-4 sm:p-5 sticker-card no-print">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <!-- Filter Kelas -->
           <div>
             <label for="filter-kelas" class="block text-xs font-bold text-slate-600 mb-1">
               Filter Kelas / Jurusan
@@ -996,7 +1349,6 @@
             </select>
           </div>
 
-          <!-- Filter Jenis Game -->
           <div>
             <label for="filter-game" class="block text-xs font-bold text-slate-600 mb-1">
               Filter Jenis Game
@@ -1012,8 +1364,19 @@
             </select>
           </div>
 
-          <!-- Search Nama Siswa -->
-          <div class="sm:col-span-2 lg:col-span-2">
+          <div>
+            <label for="filter-kode" class="block text-xs font-bold text-slate-600 mb-1">
+              Filter Kode Sesi
+            </label>
+            <select
+              id="filter-kode"
+              class="w-full px-3 py-2.5 rounded-2xl border-2 border-[#dce6e4] bg-amber-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 text-sm text-slate-800 font-medium font-mono-num"
+            >
+              <option value="ALL">Semua Kode</option>
+            </select>
+          </div>
+
+          <div>
             <label for="filter-search-nama" class="block text-xs font-bold text-slate-600 mb-1">
               Cari Nama Siswa / Absen
             </label>
@@ -1021,7 +1384,7 @@
               <input
                 id="filter-search-nama"
                 type="text"
-                placeholder="Ketik nama siswa atau nomor absen..."
+                placeholder="Ketik nama atau absen..."
                 class="w-full pl-9 pr-3 py-2.5 rounded-2xl border-2 border-[#dce6e4] bg-amber-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 text-sm text-slate-800"
               />
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1031,7 +1394,6 @@
           </div>
         </div>
 
-        <!-- Selection & Delete Actions -->
         <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-xs text-slate-600">
             <span id="selected-count-label" class="font-bold text-slate-800">0 baris dipilih</span>
@@ -1083,6 +1445,7 @@
                 <th class="py-3 px-3 font-bold">Nama Lengkap</th>
                 <th class="py-3 px-3 font-bold">Kelas</th>
                 <th class="py-3 px-3 font-bold">Absen</th>
+                <th class="py-3 px-3 font-bold">Kode</th>
                 <th class="py-3 px-3 font-bold">Game</th>
                 <th class="py-3 px-3 font-bold text-center">Benar/Salah</th>
                 <th class="py-3 px-3 font-bold text-right">Akurasi</th>
@@ -1095,7 +1458,7 @@
 
         <div id="teacher-empty-state" class="hidden text-center py-12 px-4">
           <p class="text-sm font-bold text-slate-700">Belum ada data sesi yang cocok dengan filter ini.</p>
-          <p class="text-xs text-slate-500 mt-1">Klik “+ Data Contoh” untuk menguji tampilan tabel, Excel, dan PDF, atau minta siswa bermain di Hub.</p>
+          <p class="text-xs text-slate-500 mt-1">Klik “+ Data Contoh” untuk menguji tampilan tabel, Excel, dan PDF, atau impor paket JSON rekap siswa.</p>
         </div>
       </div>
     </section>
@@ -1107,620 +1470,124 @@
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
       <div>
         <strong class="font-fun text-sm text-teal-800">VERBAL LAB</strong> • Guru Mapel Bahasa Indonesia: <strong class="text-slate-900">Abdul Harun, S.Pd.</strong>
+    <!-- Playful Footer with Teacher Credit -->
+  <footer class="border-t border-[#e2ecea] bg-white/90 py-5 px-4 sm:px-6 text-center sm:text-left no-print">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <div>
+        <strong class="font-fun text-sm text-teal-800">VERBAL LAB</strong> • Guru Mapel Bahasa Indonesia: <strong class="text-slate-900">Abdul Harun, S.Pd.</strong>
       </div>
       <div>
-        Penyimpanan lokal: <code class="font-mono-num text-slate-700">VERBAL_LAB_RECORDS_V1</code> • PIN Guru: <code class="font-mono-num text-slate-700">1234</code>
+        Penyimpanan lokal: <code class="font-mono-num text-slate-700">VERBAL_LAB_RECORDS_V2</code>
       </div>
     </div>
   </footer>
 
   <!-- =======================================================================
-       APPLICATION JAVASCRIPT & CURATED INDONESIAN QUESTION BANKS
+       APPLICATION JAVASCRIPT: ROLE ISOLATION, CODE SHARE, GAMES & RECAP
        ======================================================================= -->
   <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI GURU & KREDENSIAL AKSES (TERSIMPAN DI LOCALSTORAGE)
+     * =========================================================================
+     * - Guru/Kode : "Abdul Harun"
+     * - PIN Guru  : "00Rsydharun"
+     * =========================================================================
+     */
+    const TEACHER_INFO = {
+      name: 'Abdul Harun, S.Pd.',
+      subject: 'Bahasa Indonesia'
+    };
+
+    const TEACHER_CREDENTIALS = {
+      code: 'Abdul Harun',
+      pin: '00Rsydharun'
+    };
+
+    const DEFAULT_SESSION_CODE = 'VL-HARUN-01';
+
+    const STORAGE_KEYS = {
+      ROLE_SESSION: 'VERBAL_LAB_ROLE_SESSION_V2',
+      RECORDS: 'VERBAL_LAB_RECORDS_V2',
+      STUDENT: 'VERBAL_LAB_STUDENT_V2',
+      SOUND: 'VERBAL_LAB_SOUND_V2',
+      PIN_LOCK: 'VERBAL_LAB_PIN_LOCK_V2',
+      TEACHER_AUTH: 'VERBAL_LAB_TEACHER_AUTH_V2',
+      SESSION_CODE: 'VERBAL_LAB_SESSION_CODE_V2'
+    };
+
     /**
      * =========================================================================
      * BANK SOAL PSIKOTES VERBAL (54 SOAL TERKURASI — 18 SOAL PER GAME)
      * =========================================================================
      * Panduan menambah/mengedit soal:
      * - Tiap kategori (`analogi`, `sinonimAntonim`, `silogisme`) memuat 18 soal.
-     * - Tambah objek soal baru pada array yang diinginkan, lalu setel
-     *   `answerIndex` (0..3) sesuai posisi jawaban benar di `options`.
+     * - Tambah objek soal baru pada array yang diinginkan, lalu atur
+     *   `answerIndex` (0..3) sesuai indeks jawaban benar pada `options`.
      * =========================================================================
      */
     const QUESTION_BANKS = {
-      /**
-       * GAME 1: ANALOGIA — "Jembatan Makna" (18 Soal)
-       */
       analogi: [
-        {
-          id: 'ana-01',
-          relation: 'Fungsi',
-          promptPair: 'KOMPAS : ARAH',
-          options: ['TERMOMETER : SUHU', 'JAM : JARUM', 'PETA : PULAU', 'BUKU : KERTAS'],
-          answerIndex: 0,
-          explanation: 'Kompas berfungsi untuk menunjukkan arah, sebagaimana termometer berfungsi untuk mengukur suhu.'
-        },
-        {
-          id: 'ana-02',
-          relation: 'Sebab-Akibat',
-          promptPair: 'KEMARAU PANJANG : KEKERINGAN',
-          options: ['HUJAN DERAS : BANJIR', 'LAMPU : CAHAYA', 'SEKOLAH : SISWA', 'PISAU : TAJAM'],
-          answerIndex: 0,
-          explanation: 'Kemarau panjang dapat menyebabkan kekeringan, sama seperti hujan deras dapat menyebabkan banjir.'
-        },
-        {
-          id: 'ana-03',
-          relation: 'Bagian-Keseluruhan',
-          promptPair: 'BAIT : PUISI',
-          options: ['PARAGRAF : ESAI', 'PENULIS : BUKU', 'KATA : KAMUS', 'LAGU : MELODI'],
-          answerIndex: 0,
-          explanation: 'Bait merupakan unsur pembentuk puisi, sebagaimana paragraf merupakan unsur pembentuk esai.'
-        },
-        {
-          id: 'ana-04',
-          relation: 'Urutan / Tahapan',
-          promptPair: 'BENIH : POHON',
-          options: ['ULAT : KUPU-KUPU', 'MEJA : KAYU', 'AIR : ES', 'API : ASAP'],
-          answerIndex: 0,
-          explanation: 'Benih berkembang melalui tahapan pertumbuhan menjadi pohon, sama seperti ulat berkembang menjadi kupu-kupu.'
-        },
-        {
-          id: 'ana-05',
-          relation: 'Profesi - Alat / Objek',
-          promptPair: 'ARSITEK : DENAH',
-          options: ['KOKI : RESEP', 'DOKTER : STETOSKOP', 'GURU : PAPAN', 'PELUKIS : KUAS'],
-          answerIndex: 0,
-          explanation: 'Arsitek merancang denah bangunan sebelum dibangun, sebagaimana koki menyusun resep sebelum memasak.'
-        },
-        {
-          id: 'ana-06',
-          relation: 'Sifat / Karakteristik',
-          promptPair: 'INTAN : KEKERASAN',
-          options: ['KAPAS : KELEMBUTAN', 'BESI : KARAT', 'KACA : PECAH', 'EMAS : KILAU'],
-          answerIndex: 0,
-          explanation: 'Intan identik dengan sifat kekerasan tinggi, sedangkan kapas identik dengan sifat kelembutan.'
-        },
-        {
-          id: 'ana-07',
-          relation: 'Tempat - Aktivitas',
-          promptPair: 'LABORATORIUM : PENELITIAN',
-          options: ['PERPUSTAKAAN : MEMBACA', 'STADION : RUMPUT', 'PASAR : PEDAGANG', 'BANK : UANG'],
-          answerIndex: 0,
-          explanation: 'Laboratorium adalah tempat utama melakukan penelitian, sebagaimana perpustakaan adalah tempat utama membaca.'
-        },
-        {
-          id: 'ana-08',
-          relation: 'Alat - Sasaran Kerja',
-          promptPair: 'GERGAJI : KAYU',
-          options: ['GUNTING : KAIN', 'PALU : PAKU', 'KUAS : CAT', 'CANGKUL : PETANI'],
-          answerIndex: 0,
-          explanation: 'Gergaji digunakan untuk memotong kayu, sama seperti gunting digunakan untuk memotong kain.'
-        },
-        {
-          id: 'ana-09',
-          relation: 'Sebab-Akibat',
-          promptPair: 'LATIHAN RUTIN : KEMAHIRAN',
-          options: ['KELALAIAN : KEGAGALAN', 'BUKU : HALAMAN', 'JALAN : ASPAL', 'ANGIN : KIPAS'],
-          answerIndex: 0,
-          explanation: 'Latihan rutin cenderung menghasilkan kemahiran, sedangkan kelalaian cenderung memicu kegagalan.'
-        },
-        {
-          id: 'ana-10',
-          relation: 'Bentuk / Kategori',
-          promptPair: 'KUBUS : PERSEGI',
-          options: ['BOLA : LINGKARAN', 'SEGITIGA : SUDUT', 'BALOK : RUSUK', 'TABUNG : TINGGI'],
-          answerIndex: 0,
-          explanation: 'Kubus adalah bangun ruang tiga dimensi yang berakar dari bidang datar persegi, seperti bola dari lingkaran.'
-        },
-        {
-          id: 'ana-11',
-          relation: 'Fungsi Perlindungan',
-          promptPair: 'HELM : KEPALA',
-          options: ['SARUNG TANGAN : TANGAN', 'TOPI : MATAHARI', 'SEPATU : TALI', 'JAKET : DINGIN'],
-          answerIndex: 0,
-          explanation: 'Helm melindungi kepala dari benturan, sebagaimana sarung tangan melindungi tangan.'
-        },
-        {
-          id: 'ana-12',
-          relation: 'Urutan Waktu',
-          promptPair: 'FAJAR : SENJA',
-          options: ['PAGI : MALAM', 'AWAL : AKHIR', 'TERBIT : TENGGELAM', 'SIANG : SORE'],
-          answerIndex: 0,
-          explanation: 'Fajar menandai awal hari dan senja menandai akhir hari, sejajar dengan pagi dan malam.'
-        },
-        {
-          id: 'ana-13',
-          relation: 'Bahan Baku - Produk',
-          promptPair: 'KEDELAI : TEMPE',
-          options: ['SUSU : KEJU', 'TEPUNG : ROTI', 'GULA : MANIS', 'KOPI : HITAM'],
-          answerIndex: 0,
-          explanation: 'Kedelai diolah melalui fermentasi menjadi tempe, sebagaimana susu diolah menjadi keju.'
-        },
-        {
-          id: 'ana-14',
-          relation: 'Hubungan Ukuran / Skala',
-          promptPair: 'DESA : KECAMATAN',
-          options: ['KELURAHAN : KOTA', 'PROVINSI : NEGARA', 'RUMAH : RT', 'PULAU : LAUT'],
-          answerIndex: 0,
-          explanation: 'Desa berada dalam cakupan administratif kecamatan, sebagaimana kelurahan berada dalam cakupan kota.'
-        },
-        {
-          id: 'ana-15',
-          relation: 'Gejala - Kondisi',
-          promptPair: 'DEMAM : INFEKSI',
-          options: ['ASAP : PEMBAKARAN', 'BATUK : TENGGOROKAN', 'OBAT : APOTEK', 'SUHU : TERMOMETER'],
-          answerIndex: 0,
-          explanation: 'Demam merupakan gejala dari infeksi, sama seperti asap merupakan tanda terjadinya pembakaran.'
-        },
-        {
-          id: 'ana-16',
-          relation: 'Fungsi Alat Ukur',
-          promptPair: 'TIMBANGAN : MASSA',
-          options: ['BAROMETER : TEKANAN UDARA', 'JAM : WAKTU', 'PENGGARIS : SENTIMETER', 'KOMPAS : UTARA'],
-          answerIndex: 0,
-          explanation: 'Timbangan mengukur massa benda, sedangkan barometer mengukur tekanan udara.'
-        },
-        {
-          id: 'ana-17',
-          relation: 'Bagian - Keseluruhan',
-          promptPair: 'SENAR : GITAR',
-          options: ['TUTS : PIANO', 'STIK : DRUM', 'BUSUR : BIOLA', 'NADA : TANGGA'],
-          answerIndex: 0,
-          explanation: 'Senar adalah bagian utama penghasil bunyi pada gitar, sebagaimana tuts adalah bagian utama pada piano.'
-        },
-        {
-          id: 'ana-18',
-          relation: 'Sifat - Dampak',
-          promptPair: 'HEMAT : KECUKUPAN',
-          options: ['BOROS : DEFISIT', 'JUJUR : KEPERCAYAAN', 'RAJIN : PINTAR', 'SABAR : TENANG'],
-          answerIndex: 0,
-          explanation: 'Sikap hemat mendorong kecukupan, sedangkan sikap boros cenderung menimbulkan defisit.'
-        }
+        { id: 'ana-01', relation: 'Fungsi', promptPair: 'KOMPAS : ARAH', options: ['TERMOMETER : SUHU', 'JAM : JARUM', 'PETA : PULAU', 'BUKU : KERTAS'], answerIndex: 0, explanation: 'Kompas berfungsi untuk menunjukkan arah, sebagaimana termometer berfungsi untuk mengukur suhu.' },
+        { id: 'ana-02', relation: 'Sebab-Akibat', promptPair: 'KEMARAU PANJANG : KEKERINGAN', options: ['HUJAN DERAS : BANJIR', 'LAMPU : CAHAYA', 'SEKOLAH : SISWA', 'PISAU : TAJAM'], answerIndex: 0, explanation: 'Kemarau panjang dapat menyebabkan kekeringan, sama seperti hujan deras dapat menyebabkan banjir.' },
+        { id: 'ana-03', relation: 'Bagian-Keseluruhan', promptPair: 'BAIT : PUISI', options: ['PARAGRAF : ESAI', 'PENULIS : BUKU', 'KATA : KAMUS', 'LAGU : MELODI'], answerIndex: 0, explanation: 'Bait merupakan unsur pembentuk puisi, sebagaimana paragraf merupakan unsur pembentuk esai.' },
+        { id: 'ana-04', relation: 'Urutan / Tahapan', promptPair: 'BENIH : POHON', options: ['ULAT : KUPU-KUPU', 'MEJA : KAYU', 'AIR : ES', 'API : ASAP'], answerIndex: 0, explanation: 'Benih berkembang melalui tahapan pertumbuhan menjadi pohon, sama seperti ulat berkembang menjadi kupu-kupu.' },
+        { id: 'ana-05', relation: 'Profesi - Rancangan', promptPair: 'ARSITEK : DENAH', options: ['KOKI : RESEP', 'DOKTER : STETOSKOP', 'GURU : PAPAN', 'PELUKIS : KUAS'], answerIndex: 0, explanation: 'Arsitek merancang denah bangunan sebelum dibangun, sebagaimana koki menyusun resep sebelum memasak.' },
+        { id: 'ana-06', relation: 'Sifat / Karakteristik', promptPair: 'INTAN : KEKERASAN', options: ['KAPAS : KELEMBUTAN', 'BESI : KARAT', 'KACA : PECAH', 'EMAS : KILAU'], answerIndex: 0, explanation: 'Intan identik dengan sifat kekerasan tinggi, sedangkan kapas identik dengan sifat kelembutan.' },
+        { id: 'ana-07', relation: 'Tempat - Aktivitas', promptPair: 'LABORATORIUM : PENELITIAN', options: ['PERPUSTAKAAN : MEMBACA', 'STADION : RUMPUT', 'PASAR : PEDAGANG', 'BANK : UANG'], answerIndex: 0, explanation: 'Laboratorium adalah tempat utama melakukan penelitian, sebagaimana perpustakaan adalah tempat utama membaca.' },
+        { id: 'ana-08', relation: 'Alat - Sasaran Kerja', promptPair: 'GERGAJI : KAYU', options: ['GUNTING : KAIN', 'PALU : PAKU', 'KUAS : CAT', 'CANGKUL : PETANI'], answerIndex: 0, explanation: 'Gergaji digunakan untuk memotong kayu, sama seperti gunting digunakan untuk memotong kain.' },
+        { id: 'ana-09', relation: 'Sebab-Akibat', promptPair: 'LATIHAN RUTIN : KEMAHIRAN', options: ['KELALAIAN : KEGAGALAN', 'BUKU : HALAMAN', 'JALAN : ASPAL', 'ANGIN : KIPAS'], answerIndex: 0, explanation: 'Latihan rutin cenderung menghasilkan kemahiran, sedangkan kelalaian cenderung memicu kegagalan.' },
+        { id: 'ana-10', relation: 'Bentuk / Kategori', promptPair: 'KUBUS : PERSEGI', options: ['BOLA : LINGKARAN', 'SEGITIGA : SUDUT', 'BALOK : RUSUK', 'TABUNG : TINGGI'], answerIndex: 0, explanation: 'Kubus adalah bangun ruang tiga dimensi yang berakar dari bidang datar persegi, seperti bola dari lingkaran.' },
+        { id: 'ana-11', relation: 'Fungsi Perlindungan', promptPair: 'HELM : KEPALA', options: ['SARUNG TANGAN : TANGAN', 'TOPI : MATAHARI', 'SEPATU : TALI', 'JAKET : DINGIN'], answerIndex: 0, explanation: 'Helm melindungi kepala dari benturan, sebagaimana sarung tangan melindungi tangan.' },
+        { id: 'ana-12', relation: 'Urutan Waktu', promptPair: 'FAJAR : SENJA', options: ['PAGI : MALAM', 'AWAL : AKHIR', 'TERBIT : TENGGELAM', 'SIANG : SORE'], answerIndex: 0, explanation: 'Fajar menandai awal hari dan senja menandai akhir hari, sejajar dengan pagi dan malam.' },
+        { id: 'ana-13', relation: 'Bahan Baku - Produk', promptPair: 'KEDELAI : TEMPE', options: ['SUSU : KEJU', 'TEPUNG : ROTI', 'GULA : MANIS', 'KOPI : HITAM'], answerIndex: 0, explanation: 'Kedelai diolah melalui fermentasi menjadi tempe, sebagaimana susu diolah menjadi keju.' },
+        { id: 'ana-14', relation: 'Hubungan Skala Wilayah', promptPair: 'DESA : KECAMATAN', options: ['KELURAHAN : KOTA', 'PROVINSI : NEGARA', 'RUMAH : RT', 'PULAU : LAUT'], answerIndex: 0, explanation: 'Desa berada dalam cakupan administratif kecamatan, sebagaimana kelurahan berada dalam cakupan kota.' },
+        { id: 'ana-15', relation: 'Gejala - Kondisi', promptPair: 'DEMAM : INFEKSI', options: ['ASAP : PEMBAKARAN', 'BATUK : TENGGOROKAN', 'OBAT : APOTEK', 'SUHU : TERMOMETER'], answerIndex: 0, explanation: 'Demam merupakan gejala dari infeksi, sama seperti asap merupakan tanda terjadinya pembakaran.' },
+        { id: 'ana-16', relation: 'Fungsi Alat Ukur', promptPair: 'TIMBANGAN : MASSA', options: ['BAROMETER : TEKANAN UDARA', 'JAM : WAKTU', 'PENGGARIS : SENTIMETER', 'KOMPAS : UTARA'], answerIndex: 0, explanation: 'Timbangan mengukur massa benda, sedangkan barometer mengukur tekanan udara.' },
+        { id: 'ana-17', relation: 'Bagian - Keseluruhan', promptPair: 'SENAR : GITAR', options: ['TUTS : PIANO', 'STIK : DRUM', 'BUSUR : BIOLA', 'NADA : TANGGA'], answerIndex: 0, explanation: 'Senar adalah bagian utama penghasil bunyi pada gitar, sebagaimana tuts adalah bagian utama pada piano.' },
+        { id: 'ana-18', relation: 'Sifat - Dampak', promptPair: 'HEMAT : KECUKUPAN', options: ['BOROS : DEFISIT', 'JUJUR : KEPERCAYAAN', 'RAJIN : PINTAR', 'SABAR : TENANG'], answerIndex: 0, explanation: 'Sikap hemat mendorong kecukupan, sedangkan sikap boros cenderung menimbulkan defisit.' }
       ],
 
-      /**
-       * GAME 2: SINONIM & ANTONIM DUEL — "Cermin Kata" (18 Soal)
-       */
       sinonimAntonim: [
-        {
-          id: 'sa-01',
-          mode: 'SINONIM',
-          targetWord: 'ELOK',
-          options: ['INDAH', 'ELAK', 'BURUK', 'KASAR'],
-          answerIndex: 0,
-          meaning: 'Bagus, molek, atau sedap dipandang.',
-          explanation: 'Sinonim "elok" adalah "indah". "Elak" mirip bunyi namun berarti menghindar, sedangkan "buruk" adalah antonimnya.'
-        },
-        {
-          id: 'sa-02',
-          mode: 'ANTONIM',
-          targetWord: 'KONKAF',
-          options: ['CEKUNG', 'CEMBUK', 'DATAR', 'LURUS'],
-          answerIndex: 1,
-          meaning: 'Cekung (permukaan melengkung ke arah dalam).',
-          explanation: 'Konkaf berarti cekung, sehingga lawan katanya adalah cembung (di sini ditulis "cembuk" sebagai pengecoh bunyi/ejaan!).'
-        },
-        {
-          id: 'sa-03',
-          mode: 'SINONIM',
-          targetWord: 'PROLIFERASI',
-          options: ['PERBANYAKAN', 'PENYUSUTAN', 'PENGURANGAN', 'PENUNDAAN'],
-          answerIndex: 0,
-          meaning: 'Pertumbuhan atau perbanyakan bagian/sel/jumlah secara cepat.',
-          explanation: '"Proliferasi" bersinonim dengan "perbanyakan". Kata lain menunjukkan kebalikan atau pengurangan.'
-        },
-        {
-          id: 'sa-04',
-          mode: 'ANTONIM',
-          targetWord: 'ABSTRAK',
-          options: ['KONKRET', 'MAYOR', 'IMATERIIL', 'UMUM'],
-          answerIndex: 0,
-          meaning: 'Tidak berwujud atau tidak berbentuk secara fisik.',
-          explanation: 'Lawan kata "abstrak" adalah "konkret" (nyata/berwujud). "Imateriil" justru mendekati makna abstrak.'
-        },
-        {
-          id: 'sa-05',
-          mode: 'SINONIM',
-          targetWord: 'ADAPTASI',
-          options: ['PENYESUAIAN', 'ADOPSI', 'PERLAWANAN', 'PENOLAKAN'],
-          answerIndex: 0,
-          meaning: 'Penyesuaian diri terhadap lingkungan atau kondisi baru.',
-          explanation: '"Adaptasi" berarti "penyesuaian". "Adopsi" terdengar mirip tetapi bermakna pengambilan anak/gagasan/sistem.'
-        },
-        {
-          id: 'sa-06',
-          mode: 'ANTONIM',
-          targetWord: 'PROGRESIF',
-          options: ['REGRESIF', 'MAJU', 'DINAMIS', 'AKTIF'],
-          answerIndex: 0,
-          meaning: 'Bersifat maju, berkembang, atau meningkat.',
-          explanation: 'Antonim "progresif" adalah "regresif" (bersifat mundur atau menurun). "Maju" dan "dinamis" merupakan sinonimnya.'
-        },
-        {
-          id: 'sa-07',
-          mode: 'SINONIM',
-          targetWord: 'EVAKUASI',
-          options: ['PENGUNGSIAN', 'EVALUASI', 'PENILAIAN', 'PENGGUSURAN'],
-          answerIndex: 0,
-          meaning: 'Pemindahan penduduk atau barang dari daerah berbahaya ke tempat aman.',
-          explanation: '"Evakuasi" berarti "pengungsian". "Evaluasi" mirip lafalnya namun berarti penilaian.'
-        },
-        {
-          id: 'sa-08',
-          mode: 'ANTONIM',
-          targetWord: 'STABIL',
-          options: ['GOYAH', 'TETAP', 'KOKOH', 'SEIMBANG'],
-          answerIndex: 0,
-          meaning: 'Mantap, tidak berubah-ubah, atau tidak mudah goyah.',
-          explanation: 'Antonim "stabil" adalah "goyah" (mudah berubah/tidak mantap). Tetap, kokoh, dan seimbang adalah sinonimnya.'
-        },
-        {
-          id: 'sa-09',
-          mode: 'SINONIM',
-          targetWord: 'INSENTIF',
-          options: ['PERANGSANG', 'SANKSI', 'DENDA', 'POTONGAN'],
-          answerIndex: 0,
-          meaning: 'Tambahan penghasilan atau dorongan untuk memacu kinerja.',
-          explanation: '"Insentif" bersinonim dengan "perangsang" (dorongan). Sanksi dan denda berada di kutub berlawanan.'
-        },
-        {
-          id: 'sa-10',
-          mode: 'ANTONIM',
-          targetWord: 'TRANSMISI',
-          options: ['PENERIMAAN', 'PENGIRIMAN', 'PENYALURAN', 'PENYIARAN'],
-          answerIndex: 0,
-          meaning: 'Pengiriman atau penerusan sinyal, pesan, atau tenaga.',
-          explanation: 'Dalam konteks pengiriman/penyaluran, lawan dari "transmisi" (pengiriman) adalah "penerimaan".'
-        },
-        {
-          id: 'sa-11',
-          mode: 'SINONIM',
-          targetWord: 'KOMPREHENSIF',
-          options: ['MENYELURUH', 'SEBAGIAN', 'TERBATAS', 'DANGKAL'],
-          answerIndex: 0,
-          meaning: 'Bersifat luas dan lengkap meliputi banyak aspek.',
-          explanation: '"Komprehensif" berarti "menyeluruh" atau lengkap. Sebagian dan terbatas adalah kebalikannya.'
-        },
-        {
-          id: 'sa-12',
-          mode: 'ANTONIM',
-          targetWord: 'OPTIMIS',
-          options: ['PESIMIS', 'YAKIN', 'HARAPAN', 'CERAH'],
-          answerIndex: 0,
-          meaning: 'Berpandangan baik dan penuh harapan dalam menghadapi sesuatu.',
-          explanation: 'Antonim "optimis" adalah "pesimis" (cenderung berpandangan buruk atau kurang berharap).'
-        },
-        {
-          id: 'sa-13',
-          mode: 'SINONIM',
-          targetWord: 'VALID',
-          options: ['SAH', 'PALSU', 'RAGU', 'SALAH'],
-          answerIndex: 0,
-          meaning: 'Menurut hukum atau aturan yang berlaku; sahih.',
-          explanation: '"Valid" bersinonim dengan "sah". Palsu dan salah merupakan antonimnya.'
-        },
-        {
-          id: 'sa-14',
-          mode: 'ANTONIM',
-          targetWord: 'KONSERVATIF',
-          options: ['PROGRESIF', 'KOLOT', 'TRADISIONAL', 'LAMBAN'],
-          answerIndex: 0,
-          meaning: 'Bersikap mempertahankan kebiasaan/nilai lama yang sudah ada.',
-          explanation: 'Antonim "konservatif" adalah "progresif" (menghendaki kemajuan/perubahan). Kolot dan tradisional adalah sinonimnya.'
-        },
-        {
-          id: 'sa-15',
-          mode: 'SINONIM',
-          targetWord: 'AKURAT',
-          options: ['TELITI', 'CEROBOH', 'MELENCENG', 'KASAR'],
-          answerIndex: 0,
-          meaning: 'Cermat, tepat, dan sesuai dengan sasaran atau data.',
-          explanation: '"Akurat" searti dengan "teliti" atau tepat. Ceroboh dan melenceng adalah kebalikannya.'
-        },
-        {
-          id: 'sa-16',
-          mode: 'ANTONIM',
-          targetWord: 'PRAGMATIS',
-          options: ['IDEALIS', 'PRAKTIS', 'REALISTIS', 'FUNGSI'],
-          answerIndex: 0,
-          meaning: 'Bersifat praktis dan mengutamakan hasil guna nyata.',
-          explanation: 'Lawan kata "pragmatis" adalah "idealis" (berpegang pada cita-cita/prinsip ideal). Praktis dan realistis dekat maknanya.'
-        },
-        {
-          id: 'sa-17',
-          mode: 'SINONIM',
-          targetWord: 'MONOTON',
-          options: ['SERAGAM', 'BERAGAM', 'VARIATIF', 'BERUBAH'],
-          answerIndex: 0,
-          meaning: 'Berulang-ulang secara sama dan tidak bervariasi.',
-          explanation: '"Monoton" berarti seragam/tidak berubah-ubah. Beragam dan variatif merupakan antonimnya.'
-        },
-        {
-          id: 'sa-18',
-          mode: 'ANTONIM',
-          targetWord: 'SINKRON',
-          options: ['ASINKRON', 'SERENTAK', 'SELARAS', 'COCOK'],
-          answerIndex: 0,
-          meaning: 'Terjadi pada waktu yang sama atau berjalan selaras.',
-          explanation: 'Antonim "sinkron" adalah "asinkron" (tidak serempak/tidak selaras). Serentak dan selaras adalah sinonimnya.'
-        }
+        { id: 'sa-01', mode: 'SINONIM', targetWord: 'ELOK', options: ['INDAH', 'ELAK', 'BURUK', 'KASAR'], answerIndex: 0, meaning: 'Bagus, molek, atau sedap dipandang.', explanation: 'Sinonim "elok" adalah "indah". "Elak" mirip bunyi namun berarti menghindar, sedangkan "buruk" adalah antonimnya.' },
+        { id: 'sa-02', mode: 'ANTONIM', targetWord: 'KONKAF', options: ['CEKUNG', 'CEMBUK', 'DATAR', 'LURUS'], answerIndex: 1, meaning: 'Cekung (permukaan melengkung ke arah dalam).', explanation: 'Konkaf berarti cekung, sehingga lawan katanya adalah cembung ("cembuk" adalah pengecoh bunyi/ejaan).' },
+        { id: 'sa-03', mode: 'SINONIM', targetWord: 'PROLIFERASI', options: ['PERBANYAKAN', 'PENYUSUTAN', 'PENGURANGAN', 'PENUNDAAN'], answerIndex: 0, meaning: 'Pertumbuhan atau perbanyakan bagian/sel/jumlah secara cepat.', explanation: '"Proliferasi" bersinonim dengan "perbanyakan". Pilihan lain menunjukkan pengurangan atau kebalikannya.' },
+        { id: 'sa-04', mode: 'ANTONIM', targetWord: 'ABSTRAK', options: ['KONKRET', 'MAYOR', 'IMATERIIL', 'UMUM'], answerIndex: 0, meaning: 'Tidak berwujud atau tidak berbentuk secara fisik.', explanation: 'Lawan kata "abstrak" adalah "konkret" (nyata/berwujud). "Imateriil" justru mendekati makna abstrak.' },
+        { id: 'sa-05', mode: 'SINONIM', targetWord: 'ADAPTASI', options: ['PENYESUAIAN', 'ADOPSI', 'PERLAWANAN', 'PENOLAKAN'], answerIndex: 0, meaning: 'Penyesuaian diri terhadap lingkungan atau kondisi baru.', explanation: '"Adaptasi" berarti "penyesuaian". "Adopsi" terdengar mirip tetapi bermakna pengambilan anak/gagasan/sistem.' },
+        { id: 'sa-06', mode: 'ANTONIM', targetWord: 'PROGRESIF', options: ['REGRESIF', 'MAJU', 'DINAMIS', 'AKTIF'], answerIndex: 0, meaning: 'Bersifat maju, berkembang, atau meningkat.', explanation: 'Antonim "progresif" adalah "regresif" (bersifat mundur atau menurun). Maju dan dinamis merupakan sinonimnya.' },
+        { id: 'sa-07', mode: 'SINONIM', targetWord: 'EVAKUASI', options: ['PENGUNGSIAN', 'EVALUASI', 'PENILAIAN', 'PENGGUSURAN'], answerIndex: 0, meaning: 'Pemindahan penduduk atau barang dari daerah berbahaya ke tempat aman.', explanation: '"Evakuasi" berarti "pengungsian". "Evaluasi" mirip lafalnya namun berarti penilaian.' },
+        { id: 'sa-08', mode: 'ANTONIM', targetWord: 'STABIL', options: ['GOYAH', 'TETAP', 'KOKOH', 'SEIMBANG'], answerIndex: 0, meaning: 'Mantap, tidak berubah-ubah, atau tidak mudah goyah.', explanation: 'Antonim "stabil" adalah "goyah" (mudah berubah/tidak mantap). Tetap, kokoh, dan seimbang adalah sinonimnya.' },
+        { id: 'sa-09', mode: 'SINONIM', targetWord: 'INSENTIF', options: ['PERANGSANG', 'SANKSI', 'DENDA', 'POTONGAN'], answerIndex: 0, meaning: 'Tambahan penghasilan atau dorongan untuk memacu kinerja.', explanation: '"Insentif" bersinonim dengan "perangsang" (dorongan). Sanksi dan denda berada di kutub berlawanan.' },
+        { id: 'sa-10', mode: 'ANTONIM', targetWord: 'TRANSMISI', options: ['PENERIMAAN', 'PENGIRIMAN', 'PENYALURAN', 'PENYIARAN'], answerIndex: 0, meaning: 'Pengiriman atau penerusan sinyal, pesan, atau tenaga.', explanation: 'Dalam konteks pengiriman/penyaluran, lawan dari "transmisi" (pengiriman) adalah "penerimaan".' },
+        { id: 'sa-11', mode: 'SINONIM', targetWord: 'KOMPREHENSIF', options: ['MENYELURUH', 'SEBAGIAN', 'TERBATAS', 'DANGKAL'], answerIndex: 0, meaning: 'Bersifat luas dan lengkap meliputi banyak aspek.', explanation: '"Komprehensif" berarti "menyeluruh" atau lengkap. Sebagian dan terbatas adalah kebalikannya.' },
+        { id: 'sa-12', mode: 'ANTONIM', targetWord: 'OPTIMIS', options: ['PESIMIS', 'YAKIN', 'HARAPAN', 'CERAH'], answerIndex: 0, meaning: 'Berpandangan baik dan penuh harapan dalam menghadapi sesuatu.', explanation: 'Antonim "optimis" adalah "pesimis" (cenderung berpandangan buruk atau kurang berharap).' },
+        { id: 'sa-13', mode: 'SINONIM', targetWord: 'VALID', options: ['SAH', 'PALSU', 'RAGU', 'SALAH'], answerIndex: 0, meaning: 'Menurut hukum atau aturan yang berlaku; sahih.', explanation: '"Valid" bersinonim dengan "sah". Palsu dan salah merupakan antonimnya.' },
+        { id: 'sa-14', mode: 'ANTONIM', targetWord: 'KONSERVATIF', options: ['PROGRESIF', 'KOLOT', 'TRADISIONAL', 'LAMBAN'], answerIndex: 0, meaning: 'Bersikap mempertahankan kebiasaan/nilai lama yang sudah ada.', explanation: 'Antonim "konservatif" adalah "progresif" (menghendaki kemajuan/perubahan). Kolot dan tradisional adalah sinonimnya.' },
+        { id: 'sa-15', mode: 'SINONIM', targetWord: 'AKURAT', options: ['TELITI', 'CEROBOH', 'MELENCENG', 'KASAR'], answerIndex: 0, meaning: 'Cermat, tepat, dan sesuai dengan sasaran atau data.', explanation: '"Akurat" searti dengan "teliti" atau tepat. Ceroboh dan melenceng adalah kebalikannya.' },
+        { id: 'sa-16', mode: 'ANTONIM', targetWord: 'PRAGMATIS', options: ['IDEALIS', 'PRAKTIS', 'REALISTIS', 'FUNGSI'], answerIndex: 0, meaning: 'Bersifat praktis dan mengutamakan hasil guna nyata.', explanation: 'Lawan kata "pragmatis" adalah "idealis" (berpegang pada cita-cita/prinsip ideal). Praktis dan realistis dekat maknanya.' },
+        { id: 'sa-17', mode: 'SINONIM', targetWord: 'MONOTON', options: ['SERAGAM', 'BERAGAM', 'VARIATIF', 'BERUBAH'], answerIndex: 0, meaning: 'Berulang-ulang secara sama dan tidak bervariasi.', explanation: '"Monoton" berarti seragam/tidak berubah-ubah. Beragam dan variatif merupakan antonimnya.' },
+        { id: 'sa-18', mode: 'ANTONIM', targetWord: 'SINKRON', options: ['ASINKRON', 'SERENTAK', 'SELARAS', 'COCOK'], answerIndex: 0, meaning: 'Terjadi pada waktu yang sama atau berjalan selaras.', explanation: 'Antonim "sinkron" adalah "asinkron" (tidak serempak/tidak selaras). Serentak dan selaras adalah sinonimnya.' }
       ],
 
-      /**
-       * GAME 3: SILOGISME DETEKTIF — "Kasus Logika Kalimat" (18 Kasus)
-       */
       silogisme: [
-        {
-          id: 'sil-01',
-          caseCode: 'KASUS #01',
-          premise1: 'Semua siswa yang lulus ujian praktik mendapat sertifikat kompetensi.',
-          premise2: 'Raka adalah siswa yang lulus ujian praktik.',
-          options: [
-            'Raka mendapat sertifikat kompetensi.',
-            'Semua pemegang sertifikat pasti Raka.',
-            'Raka tidak mengikuti ujian teori.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Dari premis umum ("Semua lulus ujian praktik -> sertifikat") dan premis khusus ("Raka lulus ujian praktik"), kesimpulan valid adalah Raka mendapat sertifikat kompetensi.'
-        },
-        {
-          id: 'sil-02',
-          caseCode: 'KASUS #02',
-          premise1: 'Semua tanaman anggrek membutuhkan kelembapan yang terjaga.',
-          premise2: 'Tanaman X membutuhkan kelembapan yang terjaga.',
-          options: [
-            'Tanaman X pasti adalah anggrek.',
-            'Tanaman X bukan tanaman hias.',
-            'Tanaman X tidak perlu disiram.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 3,
-          statusLabel: 'TIDAK DAPAT DISIMPULKAN',
-          explanation: 'Menyimpulkan Tanaman X pasti anggrek dari kesamaan sifat "membutuhkan kelembapan terjaga" merupakan kekeliruan tengah tidak terdistribusi (undistributed middle). Banyak tanaman lain juga butuh kelembapan.'
-        },
-        {
-          id: 'sil-03',
-          caseCode: 'KASUS #03',
-          premise1: 'Tidak ada kendaraan roda dua yang boleh masuk ke jalur khusus busway.',
-          premise2: 'Sepeda motor adalah kendaraan roda dua.',
-          options: [
-            'Sepeda motor tidak boleh masuk ke jalur khusus busway.',
-            'Semua kendaraan di jalur busway adalah mobil.',
-            'Sepeda motor boleh masuk pada malam hari.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Karena sepeda motor termasuk kendaraan roda dua dan tidak ada kendaraan roda dua yang boleh masuk jalur busway, maka sepeda motor tidak boleh masuk ke jalur tersebut.'
-        },
-        {
-          id: 'sil-04',
-          caseCode: 'KASUS #04',
-          premise1: 'Sebagian peneliti di balai riset adalah ahli bioteknologi.',
-          premise2: 'Sebagian ahli bioteknologi menerbitkan jurnal internasional.',
-          options: [
-            'Sebagian peneliti menerbitkan jurnal internasional.',
-            'Semua peneliti adalah ahli bioteknologi.',
-            'Tidak ada peneliti yang menerbitkan jurnal.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 3,
-          statusLabel: 'TIDAK DAPAT DISIMPULKAN',
-          explanation: 'Dua premis partikular ("Sebagian ... sebagian ...") tidak menjamin adanya irisan langsung antara "peneliti" dan "penerbit jurnal internasional".'
-        },
-        {
-          id: 'sil-05',
-          caseCode: 'KASUS #05',
-          premise1: 'Jika hujan turun dengan deras, maka drainase kawasan rendah berpotensi meluap.',
-          premise2: 'Drainase kawasan rendah tidak meluap hari ini.',
-          options: [
-            'Hujan tidak turun dengan deras hari ini.',
-            'Hari ini pasti cerah sepanjang hari.',
-            'Semua kawasan tinggi mengalami banjir.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Ini adalah penalaran modus tollens: jika P maka Q; tidak Q; maka pasti tidak P. Karena tidak meluap, hujan deras tidak terjadi.'
-        },
-        {
-          id: 'sil-06',
-          caseCode: 'KASUS #06',
-          premise1: 'Jika hujan turun dengan deras, maka drainase kawasan rendah berpotensi meluap.',
-          premise2: 'Drainase kawasan rendah meluap hari ini.',
-          options: [
-            'Hujan pasti turun dengan deras hari ini.',
-            'Tidak ada pompa air yang menyala.',
-            'Warga mengungsi ke balai desa.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 3,
-          statusLabel: 'TIDAK DAPAT DISIMPULKAN',
-          explanation: 'Membenarkan akibat ("drainase meluap") untuk menyimpulkan sebab ("hujan deras") adalah kekeliruan affirming the consequent; luapan bisa disebabkan penyumbatan sampah atau faktor lain.'
-        },
-        {
-          id: 'sil-07',
-          caseCode: 'KASUS #07',
-          premise1: 'Semua buku di rak arsip ini adalah referensi ilmiah.',
-          premise2: 'Tidak ada referensi ilmiah yang boleh dipinjam pulang.',
-          options: [
-            'Tidak ada buku di rak arsip ini yang boleh dipinjam pulang.',
-            'Semua buku referensi ilmiah berwarna biru.',
-            'Buku di rak arsip boleh dipinjam selama dua hari.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Buku di rak arsip = referensi ilmiah, dan referensi ilmiah dilarang dipinjam pulang -> buku di rak arsip tidak boleh dipinjam pulang.'
-        },
-        {
-          id: 'sil-08',
-          caseCode: 'KASUS #08',
-          premise1: 'Sebagian atlet bulu tangkis nasional berlatih di pelatnas.',
-          premise2: 'Bima adalah atlet bulu tangkis nasional.',
-          options: [
-            'Bima pasti berlatih di pelatnas.',
-            'Bima bukan atlet nasional.',
-            'Semua atlet di pelatnas bermain ganda.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 3,
-          statusLabel: 'TIDAK DAPAT DISIMPULKAN',
-          explanation: 'Premis pertama hanya menyatakan "sebagian" atlet nasional berlatih di pelatnas, sehingga Bima bisa termasuk bagian yang di pelatnas maupun yang tidak.'
-        },
-        {
-          id: 'sil-09',
-          caseCode: 'KASUS #09',
-          premise1: 'Semua perangkat yang tersambung ke jaringan internal memerlukan autentikasi.',
-          premise2: 'Laptop milik Dini tersambung ke jaringan internal.',
-          options: [
-            'Laptop milik Dini memerlukan autentikasi.',
-            'Laptop milik Dini tidak memiliki kata sandi.',
-            'Semua laptop memerlukan autentikasi.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Karena laptop Dini tersambung ke jaringan internal dan semua perangkat yang tersambung ke sana butuh autentikasi, kesimpulan ini sah secara deduktif.'
-        },
-        {
-          id: 'sil-10',
-          caseCode: 'KASUS #10',
-          premise1: 'Tidak ada peserta yang terlambat diperbolehkan masuk ruang ujian setelah bel berbunyi.',
-          premise2: 'Nadia masuk ruang ujian setelah bel berbunyi.',
-          options: [
-            'Nadia bukan peserta yang terlambat.',
-            'Nadia pasti mengundurkan diri.',
-            'Bel berbunyi lebih awal lima menit.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 3,
-          statusLabel: 'TIDAK DAPAT DISIMPULKAN',
-          explanation: 'Premis menyatakan peserta yang terlambat tidak boleh masuk setelah bel, tetapi tidak melarang pengawas/panitia/orang non-peserta masuk setelah bel.'
-        },
-        {
-          id: 'sil-11',
-          caseCode: 'KASUS #11',
-          premise1: 'Setiap hari Jumat diadakan kerja bakti kebersihan lingkungan sekolah.',
-          premise2: 'Hari ini adalah hari Jumat.',
-          options: [
-            'Hari ini diadakan kerja bakti kebersihan lingkungan sekolah.',
-            'Besok adalah hari Minggu.',
-            'Semua siswa membawa sapu lidi.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Penerapan langsung modus ponens: setiap hari Jumat ada kerja bakti; hari ini Jumat; maka hari ini ada kerja bakti.'
-        },
-        {
-          id: 'sil-12',
-          caseCode: 'KASUS #12',
-          premise1: 'Semua logam menghantarkan panas dengan baik.',
-          premise2: 'Tembaga adalah logam.',
-          options: [
-            'Tembaga menghantarkan panas dengan baik.',
-            'Tembaga lebih ringan daripada plastik.',
-            'Semua benda yang menghantarkan panas adalah tembaga.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Tembaga termasuk kategori logam, dan seluruh logam menghantarkan panas dengan baik, sehingga tembaga menghantarkan panas dengan baik.'
-        },
-        {
-          id: 'sil-13',
-          caseCode: 'KASUS #13',
-          premise1: 'Sebagian warga RW 04 mengikuti pelatihan literasi digital.',
-          premise2: 'Tidak ada peserta pelatihan literasi digital yang membayar biaya pendaftaran.',
-          options: [
-            'Sebagian warga RW 04 tidak membayar biaya pendaftaran pelatihan literasi digital.',
-            'Semua warga RW 04 mengikuti pelatihan literasi digital.',
-            'Pelatihan literasi digital diadakan di luar RW 04.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Sebagian warga RW 04 mengikuti pelatihan tersebut, dan seluruh peserta pelatihan tidak membayar biaya, sehingga bagian warga tersebut tidak membayar biaya.'
-        },
-        {
-          id: 'sil-14',
-          caseCode: 'KASUS #14',
-          premise1: 'Jika seseorang tidur kurang dari lima jam, maka konsentrasinya cenderung menurun.',
-          premise2: 'Konsentrasi Farhan menurun pagi ini.',
-          options: [
-            'Farhan pasti tidur kurang dari lima jam.',
-            'Farhan begadang mengerjakan tugas.',
-            'Farhan tidak sarapan pagi.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 3,
-          statusLabel: 'TIDAK DAPAT DISIMPULKAN',
-          explanation: 'Konsentrasi menurun dapat disebabkan banyak hal lain (kelelahan, dehidrasi, kurang sarapan), bukan semata-mata karena tidur kurang dari lima jam.'
-        },
-        {
-          id: 'sil-15',
-          caseCode: 'KASUS #15',
-          premise1: 'Semua karya tulis yang lolos seleksi akan dipamerkan di aula.',
-          premise2: 'Karya tulis milik Tari tidak dipamerkan di aula.',
-          options: [
-            'Karya tulis milik Tari tidak lolos seleksi.',
-            'Tari tidak mengirimkan karya tulis.',
-            'Aula sedang direnovasi.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Melalui modus tollens: jika lolos seleksi maka dipamerkan di aula; karena tidak dipamerkan di aula, maka tidak lolos seleksi.'
-        },
-        {
-          id: 'sil-16',
-          caseCode: 'KASUS #16',
-          premise1: 'Semua mamalia menyusui anaknya.',
-          premise2: 'Paus adalah mamalia.',
-          options: [
-            'Paus menyusui anaknya.',
-            'Paus hidup di air tawar.',
-            'Semua hewan laut adalah mamalia.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Paus termasuk mamalia dan seluruh mamalia menyusui anaknya, sehingga paus menyusui anaknya.'
-        },
-        {
-          id: 'sil-17',
-          caseCode: 'KASUS #17',
-          premise1: 'Sebagian buku fiksi di perpustakaan ini bersampul tebal.',
-          premise2: 'Sebagian benda bersampul tebal adalah kamus.',
-          options: [
-            'Sebagian buku fiksi adalah kamus.',
-            'Semua kamus adalah buku fiksi.',
-            'Tidak ada kamus yang bersampul tebal.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 3,
-          statusLabel: 'TIDAK DAPAT DISIMPULKAN',
-          explanation: 'Kedua premis bersifat partikular ("sebagian"), sehingga tidak dapat dipastikan secara logis apakah ada buku fiksi yang juga merupakan kamus.'
-        },
-        {
-          id: 'sil-18',
-          caseCode: 'KASUS #18',
-          premise1: 'Semua anggota tim inti wajib hadir pada rapat koordinasi mingguan.',
-          premise2: 'Rian adalah anggota tim inti.',
-          options: [
-            'Rian wajib hadir pada rapat koordinasi mingguan.',
-            'Rian memimpin rapat koordinasi mingguan.',
-            'Rapat koordinasi diadakan setiap hari Senin.',
-            'Tidak dapat disimpulkan.'
-          ],
-          answerIndex: 0,
-          statusLabel: 'VALID',
-          explanation: 'Karena Rian adalah anggota tim inti dan setiap anggota tim inti wajib hadir pada rapat koordinasi mingguan, kesimpulan ini valid.'
-        }
+        { id: 'sil-01', caseCode: 'KASUS #01', premise1: 'Semua siswa yang lulus ujian praktik mendapat sertifikat kompetensi.', premise2: 'Raka adalah siswa yang lulus ujian praktik.', options: ['Raka mendapat sertifikat kompetensi.', 'Semua pemegang sertifikat pasti Raka.', 'Raka tidak mengikuti ujian teori.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Dari premis umum dan premis khusus, kesimpulan valid adalah Raka mendapat sertifikat kompetensi.' },
+        { id: 'sil-02', caseCode: 'KASUS #02', premise1: 'Semua tanaman anggrek membutuhkan kelembapan yang terjaga.', premise2: 'Tanaman X membutuhkan kelembapan yang terjaga.', options: ['Tanaman X pasti adalah anggrek.', 'Tanaman X bukan tanaman hias.', 'Tanaman X tidak perlu disiram.', 'Tidak dapat disimpulkan.'], answerIndex: 3, statusLabel: 'TIDAK DAPAT DISIMPULKAN', explanation: 'Menyimpulkan Tanaman X pasti anggrek dari kesamaan sifat "membutuhkan kelembapan terjaga" tidak sah secara deduktif.' },
+        { id: 'sil-03', caseCode: 'KASUS #03', premise1: 'Tidak ada kendaraan roda dua yang boleh masuk ke jalur khusus busway.', premise2: 'Sepeda motor adalah kendaraan roda dua.', options: ['Sepeda motor tidak boleh masuk ke jalur khusus busway.', 'Semua kendaraan di jalur busway adalah mobil.', 'Sepeda motor boleh masuk pada malam hari.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Karena sepeda motor adalah kendaraan roda dua dan dilarang masuk jalur busway, maka sepeda motor tidak boleh masuk.' },
+        { id: 'sil-04', caseCode: 'KASUS #04', premise1: 'Sebagian peneliti di balai riset adalah ahli bioteknologi.', premise2: 'Sebagian ahli bioteknologi menerbitkan jurnal internasional.', options: ['Sebagian peneliti menerbitkan jurnal internasional.', 'Semua peneliti adalah ahli bioteknologi.', 'Tidak ada peneliti yang menerbitkan jurnal.', 'Tidak dapat disimpulkan.'], answerIndex: 3, statusLabel: 'TIDAK DAPAT DISIMPULKAN', explanation: 'Dua premis partikular ("Sebagian ... sebagian ...") tidak menjamin adanya irisan langsung antara kedua kelompok.' },
+        { id: 'sil-05', caseCode: 'KASUS #05', premise1: 'Jika hujan turun dengan deras, maka drainase kawasan rendah berpotensi meluap.', premise2: 'Drainase kawasan rendah tidak meluap hari ini.', options: ['Hujan tidak turun dengan deras hari ini.', 'Hari ini pasti cerah sepanjang hari.', 'Semua kawasan tinggi mengalami banjir.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Modus tollens: jika P maka Q; tidak Q; maka pasti tidak P.' },
+        { id: 'sil-06', caseCode: 'KASUS #06', premise1: 'Jika hujan turun dengan deras, maka drainase kawasan rendah berpotensi meluap.', premise2: 'Drainase kawasan rendah meluap hari ini.', options: ['Hujan pasti turun dengan deras hari ini.', 'Tidak ada pompa air yang menyala.', 'Warga mengungsi ke balai desa.', 'Tidak dapat disimpulkan.'], answerIndex: 3, statusLabel: 'TIDAK DAPAT DISIMPULKAN', explanation: 'Membenarkan akibat ("drainase meluap") untuk memastikan sebab ("hujan deras") merupakan kekeliruan logika.' },
+        { id: 'sil-07', caseCode: 'KASUS #07', premise1: 'Semua buku di rak arsip ini adalah referensi ilmiah.', premise2: 'Tidak ada referensi ilmiah yang boleh dipinjam pulang.', options: ['Tidak ada buku di rak arsip ini yang boleh dipinjam pulang.', 'Semua buku referensi ilmiah berwarna biru.', 'Buku di rak arsip boleh dipinjam selama dua hari.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Buku di rak arsip = referensi ilmiah, dan referensi ilmiah tidak boleh dipinjam pulang.' },
+        { id: 'sil-08', caseCode: 'KASUS #08', premise1: 'Sebagian atlet bulu tangkis nasional berlatih di pelatnas.', premise2: 'Bima adalah atlet bulu tangkis nasional.', options: ['Bima pasti berlatih di pelatnas.', 'Bima bukan atlet nasional.', 'Semua atlet di pelatnas bermain ganda.', 'Tidak dapat disimpulkan.'], answerIndex: 3, statusLabel: 'TIDAK DAPAT DISIMPULKAN', explanation: 'Premis pertama hanya menyatakan "sebagian" atlet nasional berlatih di pelatnas.' },
+        { id: 'sil-09', caseCode: 'KASUS #09', premise1: 'Semua perangkat yang tersambung ke jaringan internal memerlukan autentikasi.', premise2: 'Laptop milik Dini tersambung ke jaringan internal.', options: ['Laptop milik Dini memerlukan autentikasi.', 'Laptop milik Dini tidak memiliki kata sandi.', 'Semua laptop memerlukan autentikasi.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Laptop Dini tersambung ke jaringan internal, sehingga memerlukan autentikasi.' },
+        { id: 'sil-10', caseCode: 'KASUS #10', premise1: 'Tidak ada peserta yang terlambat diperbolehkan masuk ruang ujian setelah bel berbunyi.', premise2: 'Nadia masuk ruang ujian setelah bel berbunyi.', options: ['Nadia bukan peserta yang terlambat.', 'Nadia pasti mengundurkan diri.', 'Bel berbunyi lebih awal lima menit.', 'Tidak dapat disimpulkan.'], answerIndex: 3, statusLabel: 'TIDAK DAPAT DISIMPULKAN', explanation: 'Premis tidak menjelaskan status Nadia (apakah peserta terlambat atau pihak lain).' },
+        { id: 'sil-11', caseCode: 'KASUS #11', premise1: 'Setiap hari Jumat diadakan kerja bakti kebersihan lingkungan sekolah.', premise2: 'Hari ini adalah hari Jumat.', options: ['Hari ini diadakan kerja bakti kebersihan lingkungan sekolah.', 'Besok adalah hari Minggu.', 'Semua siswa membawa sapu lidi.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Modus ponens: setiap Jumat ada kerja bakti; hari ini Jumat; maka hari ini ada kerja bakti.' },
+        { id: 'sil-12', caseCode: 'KASUS #12', premise1: 'Semua logam menghantarkan panas dengan baik.', premise2: 'Tembaga adalah logam.', options: ['Tembaga menghantarkan panas dengan baik.', 'Tembaga lebih ringan daripada plastik.', 'Semua benda yang menghantarkan panas adalah tembaga.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Tembaga termasuk logam sehingga menghantarkan panas dengan baik.' },
+        { id: 'sil-13', caseCode: 'KASUS #13', premise1: 'Sebagian warga RW 04 mengikuti pelatihan literasi digital.', premise2: 'Tidak ada peserta pelatihan literasi digital yang membayar biaya pendaftaran.', options: ['Sebagian warga RW 04 tidak membayar biaya pendaftaran pelatihan literasi digital.', 'Semua warga RW 04 mengikuti pelatihan literasi digital.', 'Pelatihan literasi digital diadakan di luar RW 04.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Bagian warga RW 04 yang ikut pelatihan tidak membayar biaya pendaftaran.' },
+        { id: 'sil-14', caseCode: 'KASUS #14', premise1: 'Jika seseorang tidur kurang dari lima jam, maka konsentrasinya cenderung menurun.', premise2: 'Konsentrasi Farhan menurun pagi ini.', options: ['Farhan pasti tidur kurang dari lima jam.', 'Farhan begadang mengerjakan tugas.', 'Farhan tidak sarapan pagi.', 'Tidak dapat disimpulkan.'], answerIndex: 3, statusLabel: 'TIDAK DAPAT DISIMPULKAN', explanation: 'Konsentrasi menurun dapat dipicu faktor lain selain kurang tidur lima jam.' },
+        { id: 'sil-15', caseCode: 'KASUS #15', premise1: 'Semua karya tulis yang lolos seleksi akan dipamerkan di aula.', premise2: 'Karya tulis milik Tari tidak dipamerkan di aula.', options: ['Karya tulis milik Tari tidak lolos seleksi.', 'Tari tidak mengirimkan karya tulis.', 'Aula sedang direnovasi.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Modus tollens: tidak dipamerkan di aula berarti tidak lolos seleksi.' },
+        { id: 'sil-16', caseCode: 'KASUS #16', premise1: 'Semua mamalia menyusui anaknya.', premise2: 'Paus adalah mamalia.', options: ['Paus menyusui anaknya.', 'Paus hidup di air tawar.', 'Semua hewan laut adalah mamalia.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Paus adalah mamalia sehingga menyusui anaknya.' },
+        { id: 'sil-17', caseCode: 'KASUS #17', premise1: 'Sebagian buku fiksi di perpustakaan ini bersampul tebal.', premise2: 'Sebagian benda bersampul tebal adalah kamus.', options: ['Sebagian buku fiksi adalah kamus.', 'Semua kamus adalah buku fiksi.', 'Tidak ada kamus yang bersampul tebal.', 'Tidak dapat disimpulkan.'], answerIndex: 3, statusLabel: 'TIDAK DAPAT DISIMPULKAN', explanation: 'Dua premis partikular tidak memastikan adanya irisan antara buku fiksi dan kamus.' },
+        { id: 'sil-18', caseCode: 'KASUS #18', premise1: 'Semua anggota tim inti wajib hadir pada rapat koordinasi mingguan.', premise2: 'Rian adalah anggota tim inti.', options: ['Rian wajib hadir pada rapat koordinasi mingguan.', 'Rian memimpin rapat koordinasi mingguan.', 'Rapat koordinasi diadakan setiap hari Senin.', 'Tidak dapat disimpulkan.'], answerIndex: 0, statusLabel: 'VALID', explanation: 'Rian termasuk anggota tim inti sehingga wajib hadir pada rapat koordinasi mingguan.' }
       ]
     };
 
@@ -1748,20 +1615,6 @@
       }
     };
 
-    const TEACHER_INFO = {
-      name: 'Abdul Harun, S.Pd.',
-      subject: 'Bahasa Indonesia'
-    };
-
-    const STORAGE_KEYS = {
-      RECORDS: 'VERBAL_LAB_RECORDS_V1',
-      STUDENT: 'VERBAL_LAB_STUDENT_V1',
-      SOUND: 'VERBAL_LAB_SOUND_V1',
-      PIN_LOCK: 'VERBAL_LAB_PIN_LOCK_V1'
-    };
-
-    const DEFAULT_TEACHER_PIN = '1234';
-
     /**
      * =========================================================================
      * AUDIO FEEDBACK (WEB AUDIO API)
@@ -1773,9 +1626,7 @@
 
       function init() {
         const saved = localStorage.getItem(STORAGE_KEYS.SOUND);
-        if (saved !== null) {
-          enabled = saved === 'true';
-        }
+        if (saved !== null) enabled = saved === 'true';
         updateIcon();
       }
 
@@ -1820,9 +1671,7 @@
 
           osc.start();
           osc.stop(ctx.currentTime + duration);
-        } catch (err) {
-          // Abaikan bila audio diblokir browser
-        }
+        } catch (err) {}
       }
 
       function playCorrect() {
@@ -1846,7 +1695,7 @@
 
     /**
      * =========================================================================
-     * UI HELPERS: TOAST & CUSTOM MODAL
+     * UI HELPERS: TOAST, CLIPBOARD & CUSTOM MODAL
      * =========================================================================
      */
     function showToast(message, type = 'info') {
@@ -1870,6 +1719,20 @@
         toast.style.transform = 'translateY(-6px)';
         setTimeout(() => toast.remove(), 220);
       }, 2800);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      ta.remove();
     }
 
     function openModal({ title, message, confirmText = 'Lanjutkan', cancelText = 'Batal', danger = false, pinRequired = false }) {
@@ -1896,13 +1759,11 @@
           extraEl.classList.remove('hidden');
           extraEl.innerHTML = `
             <label class="block text-xs font-bold text-slate-700 mb-1">
-              Masukkan PIN Guru (Default: <span class="font-mono-num">1234</span>)
+              Masukkan PIN Guru
             </label>
             <input
               id="modal-pin-input"
               type="password"
-              maxlength="8"
-              placeholder="1234"
               class="w-full px-3 py-2 rounded-2xl border-2 border-slate-300 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30"
             />
             <p id="modal-pin-error" class="mt-1 text-xs font-semibold text-rose-600 hidden">PIN salah. Silakan coba lagi.</p>
@@ -1930,7 +1791,7 @@
 
         function onConfirm() {
           if (pinRequired && pinInput) {
-            if (pinInput.value.trim() !== DEFAULT_TEACHER_PIN) {
+            if (pinInput.value.trim() !== StorageManager.getTeacherPin()) {
               const errEl = document.getElementById('modal-pin-error');
               if (errEl) errEl.classList.remove('hidden');
               pinInput.focus();
@@ -1947,10 +1808,103 @@
 
     /**
      * =========================================================================
-     * STORAGE LAYER
+     * STORAGE & ROLE MANAGER
      * =========================================================================
      */
     const StorageManager = {
+      ensureTeacherAuthConfig() {
+        try {
+          const existingRaw = localStorage.getItem(STORAGE_KEYS.TEACHER_AUTH);
+          if (!existingRaw) {
+            localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(TEACHER_CREDENTIALS));
+            return;
+          }
+          const parsed = JSON.parse(existingRaw);
+          if (!parsed || !parsed.code || !parsed.pin) {
+            localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(TEACHER_CREDENTIALS));
+          }
+        } catch (err) {
+          localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(TEACHER_CREDENTIALS));
+        }
+      },
+
+      getTeacherAuth() {
+        this.ensureTeacherAuthConfig();
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.TEACHER_AUTH) || '{}');
+          return {
+            code: String(parsed.code || TEACHER_CREDENTIALS.code).trim(),
+            pin: String(parsed.pin || TEACHER_CREDENTIALS.pin).trim()
+          };
+        } catch (err) {
+          return { ...TEACHER_CREDENTIALS };
+        }
+      },
+
+      verifyTeacherCredentials(enteredCode, enteredPin) {
+        const auth = this.getTeacherAuth();
+        return (
+          String(enteredCode || '').trim().toLowerCase() === auth.code.toLowerCase() &&
+          String(enteredPin || '').trim() === auth.pin
+        );
+      },
+
+      getRole() {
+        return localStorage.getItem(STORAGE_KEYS.ROLE_SESSION) === 'teacher' ? 'teacher' : 'student';
+      },
+
+      setRole(role) {
+        localStorage.setItem(STORAGE_KEYS.ROLE_SESSION, role === 'teacher' ? 'teacher' : 'student');
+      },
+
+      isTeacher() {
+        return this.getRole() === 'teacher';
+      },
+
+      getTeacherPin() {
+        return this.getTeacherAuth().pin;
+      },
+
+      setTeacherPin(newPin) {
+        const current = this.getTeacherAuth();
+        const updated = {
+          code: current.code || TEACHER_CREDENTIALS.code,
+          pin: String(newPin).trim() || TEACHER_CREDENTIALS.pin
+        };
+        localStorage.setItem(STORAGE_KEYS.TEACHER_AUTH, JSON.stringify(updated));
+      },
+
+      setRole(role) {
+        localStorage.setItem(STORAGE_KEYS.ROLE_SESSION, role === 'teacher' ? 'teacher' : 'student');
+      },
+
+      isTeacher() {
+        return this.getRole() === 'teacher';
+      },
+
+      getTeacherPin() {
+        const saved = localStorage.getItem(STORAGE_KEYS.TEACHER_PIN);
+        return saved && saved.trim() ? saved.trim() : DEFAULT_TEACHER_PIN;
+      },
+
+      setTeacherPin(newPin) {
+        localStorage.setItem(STORAGE_KEYS.TEACHER_PIN, String(newPin).trim() || DEFAULT_TEACHER_PIN);
+      },
+
+      getSessionCode() {
+        const saved = localStorage.getItem(STORAGE_KEYS.SESSION_CODE);
+        return saved && saved.trim() ? saved.trim().toUpperCase() : DEFAULT_SESSION_CODE;
+      },
+
+      setSessionCode(code) {
+        const cleaned = String(code || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '');
+        localStorage.setItem(STORAGE_KEYS.SESSION_CODE, cleaned || DEFAULT_SESSION_CODE);
+        return this.getSessionCode();
+      },
+
       getStudent() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.STUDENT);
@@ -1984,6 +1938,43 @@
         this.saveRecords(records);
       },
 
+      mergeImportedRecords(incomingList) {
+        if (!Array.isArray(incomingList)) return 0;
+        const current = this.getRecords();
+        const existingIds = new Set(current.map((r) => r.id));
+        let added = 0;
+
+        incomingList.forEach((item) => {
+          if (!item || !item.nama || !item.kelas || !item.gameKey) return;
+          const id = item.id || ('imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+          if (!existingIds.has(id)) {
+            existingIds.add(id);
+            current.unshift({
+              id,
+              timestamp: item.timestamp || new Date().toISOString(),
+              nama: String(item.nama),
+              kelas: String(item.kelas),
+              absen: String(item.absen || '-'),
+              kodeSesi: String(item.kodeSesi || DEFAULT_SESSION_CODE),
+              roleMode: item.roleMode === 'teacher' ? 'teacher' : 'student',
+              gameKey: String(item.gameKey),
+              gameTitle: String(item.gameTitle || getShortGameName(item.gameKey)),
+              benar: Number(item.benar) || 0,
+              salah: Number(item.salah) || 0,
+              totalSoal: Number(item.totalSoal) || 18,
+              akurasi: Number(item.akurasi) || 0,
+              skorAkhir: Number(item.skorAkhir) || 0,
+              maxStreak: Number(item.maxStreak) || 0,
+              durasiDetik: Number(item.durasiDetik) || 0
+            });
+            added += 1;
+          }
+        });
+
+        this.saveRecords(current);
+        return added;
+      },
+
       deleteByIds(idsSet) {
         const remaining = this.getRecords().filter((r) => !idsSet.has(r.id));
         this.saveRecords(remaining);
@@ -2005,6 +1996,7 @@
       seedDemoData() {
         const existing = this.getRecords();
         const now = Date.now();
+        const code = this.getSessionCode();
         const samples = [
           {
             id: 'demo-' + (now - 3600000 * 5),
@@ -2012,6 +2004,8 @@
             nama: 'Nadia Kusuma Wardani',
             kelas: 'X RPL 3',
             absen: '18',
+            kodeSesi: code,
+            roleMode: 'student',
             gameKey: 'analogi',
             gameTitle: 'Analogi — Jembatan Makna',
             benar: 16,
@@ -2028,6 +2022,8 @@
             nama: 'Bima Satria Pratama',
             kelas: 'XII TSM',
             absen: '06',
+            kodeSesi: code,
+            roleMode: 'student',
             gameKey: 'sinonimAntonim',
             gameTitle: 'Sinonimi & Antonim Duel — Cermin Kata',
             benar: 14,
@@ -2044,6 +2040,8 @@
             nama: 'Zahra Amelia Putri',
             kelas: 'XI TKR 1',
             absen: '25',
+            kodeSesi: code,
+            roleMode: 'student',
             gameKey: 'silogisme',
             gameTitle: 'Silogisme Detektif — Kasus Logika Kalimat',
             benar: 15,
@@ -2060,6 +2058,8 @@
             nama: 'Dimas Aditya Nugroho',
             kelas: 'XII MP 2',
             absen: '11',
+            kodeSesi: code,
+            roleMode: 'student',
             gameKey: 'analogi',
             gameTitle: 'Analogi — Jembatan Makna',
             benar: 13,
@@ -2125,13 +2125,263 @@
 
     /**
      * =========================================================================
-     * VIEW NAVIGATION CONTROLLER
+     * TEACHER SHARE CODE MODAL CONTROLLER (TEACHER-ONLY)
+     * =========================================================================
+     */
+    const ShareCodeModal = (() => {
+      let contextGameKey = null;
+
+      function buildInviteUrl(code, gameKey) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('kode', code);
+          if (gameKey) url.searchParams.set('game', gameKey);
+          else url.searchParams.delete('game');
+          return url.toString();
+        } catch (e) {
+          return `?kode=${encodeURIComponent(code)}`;
+        }
+      }
+
+      function buildShareText(code, gameKey) {
+        const gameLabel = gameKey ? getShortGameName(gameKey) : '3 Mini-Game Psikotes Verbal';
+        const link = buildInviteUrl(code, gameKey);
+        return [
+          `🎯 *VERBAL LAB* — Guru Bahasa Indonesia: *${TEACHER_INFO.name}*`,
+          `🎮 Tantangan: *${gameLabel}*`,
+          `🏷️ Kode Sesi: *${code}*`,
+          `🔗 Link Siswa: ${link}`
+        ].join('\n');
+      }
+
+      function refreshView() {
+        const code = StorageManager.getSessionCode();
+        const input = document.getElementById('share-session-code-input');
+        const badge = document.getElementById('share-active-game-badge');
+        const urlPreview = document.getElementById('share-invite-url-preview');
+
+        if (input) input.value = code;
+        if (badge) {
+          badge.textContent = contextGameKey ? `Game: ${getShortGameName(contextGameKey)}` : 'Semua Game';
+        }
+        if (urlPreview) {
+          urlPreview.textContent = buildInviteUrl(code, contextGameKey);
+        }
+      }
+
+      function open(gameKey = null) {
+        if (!StorageManager.isTeacher()) {
+          showToast('Fitur Share Kode khusus untuk Akun Guru.', 'warning');
+          return;
+        }
+        contextGameKey = gameKey;
+        refreshView();
+        const modal = document.getElementById('share-code-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function close() {
+        const modal = document.getElementById('share-code-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function init() {
+        document.getElementById('close-share-modal-btn').addEventListener('click', close);
+
+        document.getElementById('btn-randomize-share-code').addEventListener('click', () => {
+          const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+          const generated = `VL-HARUN-${rand}`;
+          const saved = StorageManager.setSessionCode(generated);
+          AppRouter.syncRoleChrome();
+          refreshView();
+          showToast(`Kode sesi baru dibuat: ${saved}`, 'success');
+        });
+
+        document.getElementById('btn-save-share-code').addEventListener('click', () => {
+          const raw = document.getElementById('share-session-code-input').value;
+          const saved = StorageManager.setSessionCode(raw);
+          AppRouter.syncRoleChrome();
+          refreshView();
+          showToast(`Kode sesi disimpan: ${saved}`, 'success');
+        });
+
+        document.getElementById('btn-copy-share-code').addEventListener('click', () => {
+          const code = StorageManager.getSessionCode();
+          copyTextFallback(code);
+          showToast(`Kode sesi "${code}" disalin!`, 'success');
+        });
+
+        document.getElementById('btn-copy-invite-link').addEventListener('click', () => {
+          const link = buildInviteUrl(StorageManager.getSessionCode(), contextGameKey);
+          copyTextFallback(link);
+          showToast('Tautan undangan siswa disalin!', 'success');
+        });
+
+        document.getElementById('btn-copy-wa-message').addEventListener('click', () => {
+          const text = buildShareText(StorageManager.getSessionCode(), contextGameKey);
+          copyTextFallback(text);
+          showToast('Pesan ajakan & kode untuk kelas/WA disalin!', 'success');
+        });
+
+        document.getElementById('btn-native-share').addEventListener('click', async () => {
+          const code = StorageManager.getSessionCode();
+          const link = buildInviteUrl(code, contextGameKey);
+          const text = buildShareText(code, contextGameKey);
+
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: 'VERBAL LAB — Kode Sesi Guru',
+                text,
+                url: link
+              });
+              showToast('Berhasil membagikan kode sesi!', 'success');
+              return;
+            } catch (err) {}
+          }
+          copyTextFallback(text);
+          showToast('Teks undangan & kode disalin ke clipboard.', 'info');
+        });
+
+        document.getElementById('btn-update-teacher-pin').addEventListener('click', () => {
+          const pinInput = document.getElementById('share-new-pin-input');
+          const val = (pinInput.value || '').trim();
+          if (val.length < 4) {
+            showToast('PIN Guru minimal 4 karakter.', 'warning');
+            return;
+          }
+          StorageManager.setTeacherPin(val);
+          pinInput.value = '';
+          const activePinDisp = document.getElementById('teacher-active-pin-display');
+          if (activePinDisp) activePinDisp.textContent = StorageManager.getTeacherPin();
+          showToast('PIN Guru berhasil diperbarui.', 'success');
+        });
+
+        document.getElementById('btn-export-recap-package').addEventListener('click', () => {
+          const records = StorageManager.getRecords();
+          if (records.length === 0) {
+            showToast('Belum ada data rekap untuk diekspor menjadi paket JSON.', 'warning');
+            return;
+          }
+          const payload = {
+            app: 'VERBAL_LAB',
+            version: 2,
+            teacher: TEACHER_INFO.name,
+            subject: TEACHER_INFO.subject,
+            sessionCode: StorageManager.getSessionCode(),
+            exportedAt: new Date().toISOString(),
+            records
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Paket_Rekap_VERBAL_LAB_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`Paket JSON (${records.length} data) berhasil diunduh!`, 'success');
+        });
+
+        const fileInput = document.getElementById('recap-json-file-input');
+        document.getElementById('btn-import-recap-package-trigger').addEventListener('click', () => {
+          fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              const list = Array.isArray(parsed) ? parsed : parsed.records;
+              const added = StorageManager.mergeImportedRecords(list);
+              if (added > 0) {
+                showToast(`${added} data rekap baru berhasil digabung!`, 'success');
+                if (AppRouter.currentView === 'teacher') TeacherController.render();
+                else if (AppRouter.currentView === 'hub') HubController.render();
+              } else {
+                showToast('Tidak ada catatan baru (sudah ada atau format tidak sesuai).', 'info');
+              }
+            } catch (err) {
+              showToast('File JSON paket rekap tidak valid.', 'error');
+            }
+            fileInput.value = '';
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      return { init, open, close };
+    })();
+
+    /**
+     * =========================================================================
+     * VIEW NAVIGATION & STRICT ROLE GUARD CONTROLLER
      * =========================================================================
      */
     const AppRouter = {
       currentView: 'identity',
 
+      syncRoleChrome() {
+        const isTeacher = StorageManager.isTeacher();
+        const student = StorageManager.getStudent();
+        const sessionCode = StorageManager.getSessionCode();
+
+        const roleBadge = document.getElementById('header-role-badge');
+        const codePill = document.getElementById('header-session-code-pill');
+        const codeText = document.getElementById('header-session-code-text');
+        const studentPill = document.getElementById('header-student-pill');
+        const teacherControls = document.getElementById('teacher-header-controls');
+        const hubBtn = document.getElementById('nav-hub-btn');
+
+        codeText.textContent = sessionCode;
+        codePill.classList.remove('hidden');
+        codePill.classList.add('sm:inline-flex');
+
+        if (isTeacher) {
+          roleBadge.textContent = '🔐 Mode Guru';
+          roleBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-950 border border-violet-300';
+          studentPill.classList.add('hidden');
+          studentPill.classList.remove('lg:flex');
+          teacherControls.classList.remove('hidden');
+          teacherControls.classList.add('flex');
+        } else {
+          roleBadge.textContent = '🎒 Mode Siswa';
+          roleBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300';
+          teacherControls.classList.add('hidden');
+          teacherControls.classList.remove('flex');
+
+          if (student) {
+            studentPill.classList.remove('hidden');
+            studentPill.classList.add('lg:flex');
+            document.getElementById('header-student-name').textContent = student.nama;
+            document.getElementById('header-student-class').textContent = student.kelas;
+          } else {
+            studentPill.classList.add('hidden');
+            studentPill.classList.remove('lg:flex');
+          }
+        }
+
+        const canGoHub = isTeacher || Boolean(student);
+        if (canGoHub && this.currentView !== 'hub' && this.currentView !== 'identity') {
+          hubBtn.classList.remove('hidden');
+        } else {
+          hubBtn.classList.add('hidden');
+        }
+      },
+
       showView(viewName) {
+        // Strict role guard: Students can NEVER view teacher recap panel
+        if (viewName === 'teacher' && !StorageManager.isTeacher()) {
+          showToast('Panel Rekap Nilai khusus Akun Guru. Silakan login dengan PIN Guru.', 'warning');
+          viewName = 'teacherLogin';
+        }
+
         if (this.currentView === 'game' && viewName !== 'game') {
           GameEngine.stopTimer();
         }
@@ -2139,6 +2389,7 @@
         this.currentView = viewName;
         const views = {
           identity: document.getElementById('view-identity'),
+          teacherLogin: document.getElementById('view-teacher-login'),
           hub: document.getElementById('view-hub'),
           game: document.getElementById('view-game'),
           summary: document.getElementById('view-summary'),
@@ -2151,30 +2402,19 @@
           else el.classList.add('hidden');
         });
 
-        const student = StorageManager.getStudent();
-        const pill = document.getElementById('header-student-pill');
-        const hubBtn = document.getElementById('nav-hub-btn');
-
-        if (student) {
-          pill.classList.remove('hidden');
-          pill.classList.add('lg:flex');
-          document.getElementById('header-student-name').textContent = student.nama;
-          document.getElementById('header-student-class').textContent = student.kelas;
-          if (viewName !== 'hub' && viewName !== 'identity') {
-            hubBtn.classList.remove('hidden');
-          } else {
-            hubBtn.classList.add('hidden');
-          }
-        } else {
-          pill.classList.add('hidden');
-          pill.classList.remove('lg:flex');
-          hubBtn.classList.add('hidden');
-        }
+        this.syncRoleChrome();
 
         if (viewName === 'hub') {
           HubController.render();
         } else if (viewName === 'teacher') {
           TeacherController.render();
+        } else if (viewName === 'teacherLogin') {
+          document.getElementById('teacher-login-error').classList.add('hidden');
+          const codeInput = document.getElementById('teacher-code-input');
+          const pinInput = document.getElementById('teacher-pin-input');
+          codeInput.value = '';
+          pinInput.value = '';
+          setTimeout(() => codeInput.focus(), 50);
         }
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2183,7 +2423,7 @@
 
     /**
      * =========================================================================
-     * IDENTITY FLOW CONTROLLER
+     * STUDENT IDENTITY & TEACHER PIN LOGIN CONTROLLERS
      * =========================================================================
      */
     const IdentityController = {
@@ -2192,6 +2432,7 @@
         const namaInput = document.getElementById('input-nama');
         const kelasInput = document.getElementById('input-kelas');
         const absenInput = document.getElementById('input-absen');
+        const codeInput = document.getElementById('input-student-session-code');
         const errNama = document.getElementById('error-nama');
         const errKelas = document.getElementById('error-kelas');
 
@@ -2201,6 +2442,7 @@
           kelasInput.value = existing.kelas || '';
           absenInput.value = existing.absen || '';
         }
+        codeInput.value = StorageManager.getSessionCode();
 
         document.querySelectorAll('.class-chip').forEach((chip) => {
           chip.addEventListener('click', () => {
@@ -2218,6 +2460,7 @@
           const nama = namaInput.value.trim();
           const kelas = kelasInput.value.trim();
           const absen = absenInput.value.trim();
+          const enteredCode = codeInput.value.trim();
 
           let valid = true;
           if (!nama) {
@@ -2230,12 +2473,42 @@
           }
 
           if (!valid) {
-            showToast('Mohon lengkapi Nama Lengkap dan Kelas / Jurusan.', 'warning');
+            showToast('Mohon lengkapi Nama Lengkap Siswa dan Kelas / Jurusan.', 'warning');
             return;
           }
 
+          if (enteredCode) {
+            StorageManager.setSessionCode(enteredCode);
+          }
+
+          StorageManager.setRole('student');
           StorageManager.saveStudent({ nama, kelas, absen });
-          showToast(`Siap bermain, ${nama} (${kelas})! 🎉`, 'success');
+          showToast(`Selamat datang, ${nama} (${kelas})!`, 'success');
+          AppRouter.showView('hub');
+        });
+
+        // Teacher login form (Guru/Kode + PIN)
+        const teacherLoginForm = document.getElementById('teacher-login-form');
+        const teacherCodeInput = document.getElementById('teacher-code-input');
+        const teacherPinInput = document.getElementById('teacher-pin-input');
+        const teacherLoginErr = document.getElementById('teacher-login-error');
+
+        teacherCodeInput.addEventListener('input', () => teacherLoginErr.classList.add('hidden'));
+        teacherPinInput.addEventListener('input', () => teacherLoginErr.classList.add('hidden'));
+
+        teacherLoginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = teacherCodeInput.value.trim();
+          const pin = teacherPinInput.value.trim();
+          if (!StorageManager.verifyTeacherCredentials(code, pin)) {
+            teacherLoginErr.classList.remove('hidden');
+            teacherCodeInput.focus();
+            showToast('Guru / Kode atau PIN tidak sesuai.', 'error');
+            return;
+          }
+
+          StorageManager.setRole('teacher');
+          showToast('Berhasil masuk ke Akun Guru!', 'success');
           AppRouter.showView('hub');
         });
       }
@@ -2243,42 +2516,93 @@
 
     /**
      * =========================================================================
-     * HUB CONTROLLER
+     * HUB CONTROLLER (ADAPTIVE FOR STUDENT VS TEACHER)
      * =========================================================================
      */
     const HubController = {
       render() {
+        const isTeacher = StorageManager.isTeacher();
         const student = StorageManager.getStudent();
-        if (!student) {
+
+        if (!isTeacher && !student) {
           AppRouter.showView('identity');
           return;
         }
 
-        const initial = (student.nama || 'S').charAt(0).toUpperCase();
-        document.getElementById('hub-avatar-initial').textContent = initial;
-        document.getElementById('hub-student-name').textContent = student.nama;
-        document.getElementById('hub-student-class').textContent = student.kelas;
-        document.getElementById('hub-student-absen').textContent = student.absen
-          ? `Absen / NIS: ${student.absen}`
-          : 'Absen / NIS: -';
+        const avatarBox = document.getElementById('hub-avatar-box');
+        const avatarInitial = document.getElementById('hub-avatar-initial');
+        const roleTag = document.getElementById('hub-role-tag');
+        const absenEl = document.getElementById('hub-student-absen');
+        const nameEl = document.getElementById('hub-student-name');
+        const sublineEl = document.getElementById('hub-student-subline');
+        const studentActions = document.getElementById('hub-student-actions');
+        const teacherActions = document.getElementById('hub-teacher-actions');
+        const teacherCardShareBtns = document.querySelectorAll('.teacher-only-card-btn');
+        const historyHeading = document.getElementById('hub-history-heading');
+        const historySub = document.getElementById('hub-history-sub');
+        const viewAllRecapBtn = document.getElementById('hub-view-all-recap-btn');
 
         const allRecords = StorageManager.getRecords();
-        const myRecords = allRecords.filter(
-          (r) =>
-            (r.nama || '').toLowerCase() === student.nama.toLowerCase() &&
-            (r.kelas || '').toLowerCase() === student.kelas.toLowerCase()
-        );
 
+        if (isTeacher) {
+          avatarBox.className = 'w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white font-fun font-bold text-2xl flex items-center justify-center shrink-0 shadow-sm animate-float-soft';
+          avatarInitial.textContent = 'G';
+          roleTag.textContent = '🔐 Akun Guru Terverifikasi';
+          roleTag.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-900 border border-violet-300';
+          absenEl.textContent = `Kode Sesi: ${StorageManager.getSessionCode()}`;
+          nameEl.textContent = TEACHER_INFO.name;
+          sublineEl.innerHTML = `Guru Mata Pelajaran <strong class="text-violet-900">${TEACHER_INFO.subject}</strong> — Mode Uji Coba Game &amp; Share Kode`;
+
+          studentActions.classList.add('hidden');
+          teacherActions.classList.remove('hidden');
+          teacherActions.classList.add('flex');
+          teacherCardShareBtns.forEach((b) => b.classList.remove('hidden'));
+
+          historyHeading.textContent = 'Riwayat Sesi Terbaru 📊';
+          historySub.textContent = 'Ringkasan sesi terakhir di perangkat ini. Buka Panel Rekap Nilai untuk filter lengkap, Excel & PDF.';
+          viewAllRecapBtn.classList.remove('hidden');
+
+          this.renderStatsAndTable(allRecords, allRecords);
+        } else {
+          avatarBox.className = 'w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-fun font-bold text-2xl flex items-center justify-center shrink-0 shadow-sm animate-float-soft';
+          avatarInitial.textContent = (student.nama || 'S').charAt(0).toUpperCase();
+          roleTag.textContent = '🎒 Akun Siswa';
+          roleTag.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+          absenEl.textContent = student.absen ? `Absen / NIS: ${student.absen}` : 'Absen / NIS: -';
+          nameEl.textContent = student.nama;
+          sublineEl.innerHTML = `Kelas / Jurusan: <span class="font-bold text-teal-800">${escapeHtml(student.kelas)}</span> • Kode Sesi: <span class="font-mono-num font-bold text-teal-700">${escapeHtml(StorageManager.getSessionCode())}</span>`;
+
+          studentActions.classList.remove('hidden');
+          teacherActions.classList.add('hidden');
+          teacherActions.classList.remove('flex');
+          teacherCardShareBtns.forEach((b) => b.classList.add('hidden'));
+
+          historyHeading.textContent = 'Riwayat Latihanmu 🏆';
+          historySub.textContent = 'Hanya menampilkan hasil latihan milikmu sendiri (rekap kelas & ekspor hanya tersedia untuk Guru).';
+          viewAllRecapBtn.classList.add('hidden');
+
+          const myRecords = allRecords.filter(
+            (r) =>
+              r.roleMode !== 'teacher' &&
+              (r.nama || '').toLowerCase() === student.nama.toLowerCase() &&
+              (r.kelas || '').toLowerCase() === student.kelas.toLowerCase()
+          );
+
+          this.renderStatsAndTable(myRecords, myRecords);
+        }
+      },
+
+      renderStatsAndTable(statRecords, tableRecords) {
         const sessionsEl = document.getElementById('hub-my-sessions');
         const bestEl = document.getElementById('hub-my-best-score');
         const avgAccEl = document.getElementById('hub-my-avg-acc');
 
-        sessionsEl.textContent = String(myRecords.length);
+        sessionsEl.textContent = String(statRecords.length);
 
-        if (myRecords.length > 0) {
-          const bestScore = Math.max(...myRecords.map((r) => Number(r.skorAkhir) || 0));
+        if (statRecords.length > 0) {
+          const bestScore = Math.max(...statRecords.map((r) => Number(r.skorAkhir) || 0));
           const avgAcc =
-            myRecords.reduce((acc, r) => acc + (Number(r.akurasi) || 0), 0) / myRecords.length;
+            statRecords.reduce((acc, r) => acc + (Number(r.akurasi) || 0), 0) / statRecords.length;
           bestEl.textContent = bestScore.toLocaleString('id-ID');
           avgAccEl.textContent = `${avgAcc.toFixed(1)}%`;
         } else {
@@ -2290,19 +2614,20 @@
         const wrapEl = document.getElementById('hub-recent-table-wrap');
         const tbody = document.getElementById('hub-recent-tbody');
 
-        if (myRecords.length === 0) {
+        if (tableRecords.length === 0) {
           emptyEl.classList.remove('hidden');
           wrapEl.classList.add('hidden');
         } else {
           emptyEl.classList.add('hidden');
           wrapEl.classList.remove('hidden');
-          tbody.innerHTML = myRecords
+          tbody.innerHTML = tableRecords
             .slice(0, 5)
             .map(
               (r) => `
               <tr class="hover:bg-amber-50/40">
                 <td class="py-2.5 pr-3 font-mono-num text-xs text-slate-500 whitespace-nowrap">${formatIndonesianDateTime(r.timestamp)}</td>
                 <td class="py-2.5 px-3 font-bold text-slate-800">${getShortGameName(r.gameKey)}</td>
+                <td class="py-2.5 px-3 font-mono-num text-xs font-bold text-teal-800">${escapeHtml(r.kodeSesi || '-')}</td>
                 <td class="py-2.5 px-3 font-mono-num text-emerald-700 font-bold">${r.benar}/${r.totalSoal}</td>
                 <td class="py-2.5 px-3 font-mono-num text-teal-700 font-bold">${Number(r.akurasi).toFixed(1)}%</td>
                 <td class="py-2.5 pl-3 text-right font-mono-num font-extrabold text-slate-900">${Number(r.skorAkhir).toLocaleString('id-ID')}</td>
@@ -2316,7 +2641,7 @@
 
     /**
      * =========================================================================
-     * MINI-GAME ENGINE
+     * MINI-GAME ENGINE (SHARED BY STUDENT & TEACHER MODES)
      * =========================================================================
      */
     const GameEngine = (() => {
@@ -2361,8 +2686,10 @@
       }
 
       function startGame(gameKey) {
+        const isTeacher = StorageManager.isTeacher();
         const student = StorageManager.getStudent();
-        if (!student) {
+
+        if (!isTeacher && !student) {
           showToast('Silakan isi identitas siswa terlebih dahulu.', 'warning');
           AppRouter.showView('identity');
           return;
@@ -2388,6 +2715,10 @@
 
         document.getElementById('game-title-heading').textContent = cfg.title;
         document.getElementById('game-subtitle-text').textContent = cfg.subtitle;
+
+        const gameShareBtn = document.getElementById('game-share-code-btn');
+        if (isTeacher) gameShareBtn.classList.remove('hidden');
+        else gameShareBtn.classList.add('hidden');
 
         const bridgePanel = document.getElementById('bridge-visual-panel');
         if (gameKey === 'analogi') {
@@ -2429,18 +2760,11 @@
         container.innerHTML = stoneStates
           .map((state, idx) => {
             let cls = 'bg-slate-100 border-slate-200 text-slate-400';
-            if (state === 'passed') {
-              cls = 'bg-emerald-500 border-emerald-600 text-white font-bold';
-            } else if (state === 'cracked') {
-              cls = 'bg-rose-100 border-rose-400 text-rose-700 line-through';
-            } else if (idx === currentIndex) {
-              cls = 'bg-amber-100 border-amber-500 text-amber-950 ring-2 ring-amber-400/50 font-extrabold';
-            }
+            if (state === 'passed') cls = 'bg-emerald-500 border-emerald-600 text-white font-bold';
+            else if (state === 'cracked') cls = 'bg-rose-100 border-rose-400 text-rose-700 line-through';
+            else if (idx === currentIndex) cls = 'bg-amber-100 border-amber-500 text-amber-950 ring-2 ring-amber-400/50 font-extrabold';
             return `
-              <div
-                class="h-7 rounded-xl border text-[11px] font-mono-num flex items-center justify-center transition ${cls}"
-                title="Pijakan #${idx + 1}"
-              >
+              <div class="h-7 rounded-xl border text-[11px] font-mono-num flex items-center justify-center transition ${cls}" title="Pijakan #${idx + 1}">
                 ${idx + 1}
               </div>
             `;
@@ -2524,18 +2848,12 @@
               ${q.options
                 .map(
                   (opt, idx) => `
-                  <button
-                    type="button"
-                    data-option-idx="${idx}"
-                    class="option-card group text-left p-4 rounded-2xl border-2 border-[#e2ecea] bg-white hover:border-teal-500 hover:bg-teal-50/50 transition flex items-center justify-between gap-3 cursor-pointer"
-                  >
+                  <button type="button" data-option-idx="${idx}" class="option-card group text-left p-4 rounded-2xl border-2 border-[#e2ecea] bg-white hover:border-teal-500 hover:bg-teal-50/50 transition flex items-center justify-between gap-3 cursor-pointer">
                     <div class="flex items-center gap-3">
                       <span class="w-9 h-9 rounded-xl bg-amber-100 group-hover:bg-teal-600 group-hover:text-white font-mono-num text-xs font-extrabold flex items-center justify-center text-amber-950 transition shrink-0">
                         ${['A', 'B', 'C', 'D'][idx]}
                       </span>
-                      <span class="font-display font-bold text-sm sm:text-base text-slate-900">
-                        ${escapeHtml(opt)}
-                      </span>
+                      <span class="font-display font-bold text-sm sm:text-base text-slate-900">${escapeHtml(opt)}</span>
                     </div>
                     <span class="text-xs text-teal-700 font-bold opacity-75 group-hover:opacity-100">Pijak →</span>
                   </button>
@@ -2560,9 +2878,7 @@
               </div>
               <div class="mt-4 py-5 px-6 rounded-3xl bg-amber-50/70 border-2 border-amber-200">
                 <div class="text-[11px] uppercase tracking-wider font-bold text-amber-800/80">Kata Target</div>
-                <div class="mt-1 font-fun text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                  ${escapeHtml(q.targetWord)}
-                </div>
+                <div class="mt-1 font-fun text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">${escapeHtml(q.targetWord)}</div>
               </div>
               <p class="mt-2.5 text-xs sm:text-sm text-slate-600 font-medium">${modeDesc}</p>
             </div>
@@ -2571,17 +2887,11 @@
               ${q.options
                 .map(
                   (opt, idx) => `
-                  <button
-                    type="button"
-                    data-option-idx="${idx}"
-                    class="option-card group text-left p-4 rounded-2xl border-2 border-[#e2ecea] bg-white hover:border-amber-400 hover:bg-amber-50/50 transition flex items-center gap-3 cursor-pointer"
-                  >
+                  <button type="button" data-option-idx="${idx}" class="option-card group text-left p-4 rounded-2xl border-2 border-[#e2ecea] bg-white hover:border-amber-400 hover:bg-amber-50/50 transition flex items-center gap-3 cursor-pointer">
                     <span class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-amber-400 group-hover:text-slate-950 font-mono-num text-xs font-extrabold flex items-center justify-center text-slate-700 transition shrink-0">
                       ${['A', 'B', 'C', 'D'][idx]}
                     </span>
-                    <span class="font-display font-bold text-base text-slate-900">
-                      ${escapeHtml(opt)}
-                    </span>
+                    <span class="font-display font-bold text-base text-slate-900">${escapeHtml(opt)}</span>
                   </button>
                 `
                 )
@@ -2593,12 +2903,8 @@
             <div class="rounded-3xl border-2 border-violet-200 bg-violet-50/40 p-4 sm:p-6">
               <div class="flex items-center justify-between gap-2 pb-3 border-b border-violet-200/80">
                 <div class="flex items-center gap-2">
-                  <span class="px-3 py-1 rounded-full bg-violet-600 text-white font-mono-num text-xs font-bold">
-                    🕵️ ${escapeHtml(q.caseCode)}
-                  </span>
-                  <span class="text-xs font-bold text-violet-900 uppercase tracking-wide">
-                    Berkas Investigasi Logika
-                  </span>
+                  <span class="px-3 py-1 rounded-full bg-violet-600 text-white font-mono-num text-xs font-bold">🕵️ ${escapeHtml(q.caseCode)}</span>
+                  <span class="text-xs font-bold text-violet-900 uppercase tracking-wide">Berkas Investigasi Logika</span>
                 </div>
                 <span class="text-xs text-violet-700 font-semibold hidden sm:inline">Baca teliti premisnya</span>
               </div>
@@ -2614,26 +2920,18 @@
                 </div>
               </div>
 
-              <p class="mt-4 text-xs sm:text-sm font-bold text-slate-800">
-                Kesimpulan mana yang sah secara deduktif?
-              </p>
+              <p class="mt-4 text-xs sm:text-sm font-bold text-slate-800">Kesimpulan mana yang sah secara deduktif?</p>
             </div>
 
             <div id="options-grid" class="mt-5 grid grid-cols-1 gap-2.5">
               ${q.options
                 .map(
                   (opt, idx) => `
-                  <button
-                    type="button"
-                    data-option-idx="${idx}"
-                    class="option-card group text-left p-3.5 sm:p-4 rounded-2xl border-2 border-[#e2ecea] bg-white hover:border-violet-500 hover:bg-violet-50/50 transition flex items-center gap-3 cursor-pointer"
-                  >
+                  <button type="button" data-option-idx="${idx}" class="option-card group text-left p-3.5 sm:p-4 rounded-2xl border-2 border-[#e2ecea] bg-white hover:border-violet-500 hover:bg-violet-50/50 transition flex items-center gap-3 cursor-pointer">
                     <span class="w-8 h-8 rounded-xl bg-violet-100 group-hover:bg-violet-600 group-hover:text-white font-mono-num text-xs font-extrabold flex items-center justify-center text-violet-900 transition shrink-0">
                       ${['A', 'B', 'C', 'D'][idx]}
                     </span>
-                    <span class="font-medium text-sm sm:text-base text-slate-900 leading-snug">
-                      ${escapeHtml(opt)}
-                    </span>
+                    <span class="font-medium text-sm sm:text-base text-slate-900 leading-snug">${escapeHtml(opt)}</span>
                   </button>
                 `
                 )
@@ -2665,13 +2963,9 @@
         optionButtons.forEach((btn, idx) => {
           btn.disabled = true;
           btn.classList.remove('hover:border-teal-500', 'hover:bg-teal-50/50', 'hover:border-amber-400', 'hover:bg-amber-50/50', 'hover:border-violet-500', 'hover:bg-violet-50/50');
-          if (idx === q.answerIndex) {
-            btn.classList.add('border-emerald-500', 'bg-emerald-50');
-          } else if (idx === selectedIdx && !isCorrect) {
-            btn.classList.add('border-[#ff6b4a]', 'bg-rose-50');
-          } else {
-            btn.classList.add('opacity-65');
-          }
+          if (idx === q.answerIndex) btn.classList.add('border-emerald-500', 'bg-emerald-50');
+          else if (idx === selectedIdx && !isCorrect) btn.classList.add('border-[#ff6b4a]', 'bg-rose-50');
+          else btn.classList.add('opacity-65');
         });
 
         const qCard = document.getElementById('game-question-card');
@@ -2776,18 +3070,22 @@
         stopAllTimers();
         SoundFX.playFinish();
 
+        const isTeacher = StorageManager.isTeacher();
         const student = StorageManager.getStudent();
         const cfg = GAME_CONFIG[activeGameKey];
         const totalSoal = questions.length;
         const akurasi = Number(((benar / totalSoal) * 100).toFixed(1));
         const durasiDetik = Math.max(1, Math.round((Date.now() - startTimeMs) / 1000));
+        const sessionCode = StorageManager.getSessionCode();
 
         const record = {
           id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
           timestamp: new Date().toISOString(),
-          nama: student ? student.nama : 'Peserta',
-          kelas: student ? student.kelas : '-',
-          absen: student && student.absen ? student.absen : '-',
+          nama: isTeacher ? `${TEACHER_INFO.name} (Guru)` : (student ? student.nama : 'Peserta'),
+          kelas: isTeacher ? 'Mode Guru' : (student ? student.kelas : '-'),
+          absen: isTeacher ? 'GURU' : (student && student.absen ? student.absen : '-'),
+          kodeSesi: sessionCode,
+          roleMode: isTeacher ? 'teacher' : 'student',
           gameKey: activeGameKey,
           gameTitle: cfg.title,
           benar,
@@ -2803,12 +3101,30 @@
 
         document.getElementById('summary-game-subtitle').textContent = cfg.title;
         document.getElementById('summary-student-name').textContent = record.nama;
-        document.getElementById('summary-student-class').textContent = record.kelas;
+        document.getElementById('summary-student-class').textContent = `${record.kelas} • ${record.kodeSesi}`;
         document.getElementById('summary-duration').textContent = formatDuration(record.durasiDetik);
         document.getElementById('summary-score').textContent = record.skorAkhir.toLocaleString('id-ID');
         document.getElementById('summary-accuracy').textContent = `${record.akurasi.toFixed(1)}%`;
         document.getElementById('summary-rw').textContent = `${record.benar} / ${record.salah}`;
         document.getElementById('summary-streak').textContent = `${record.maxStreak}🔥`;
+
+        const savedBadge = document.getElementById('summary-saved-badge');
+        const shareBtn = document.getElementById('summary-share-btn');
+        const teacherBtn = document.getElementById('summary-teacher-btn');
+
+        if (isTeacher) {
+          savedBadge.textContent = 'Tercatat di Mode Guru';
+          shareBtn.classList.remove('hidden');
+          shareBtn.classList.add('flex');
+          teacherBtn.classList.remove('hidden');
+          teacherBtn.classList.add('flex');
+        } else {
+          savedBadge.textContent = 'Skor Latihanmu Tercatat';
+          shareBtn.classList.add('hidden');
+          shareBtn.classList.remove('flex');
+          teacherBtn.classList.add('hidden');
+          teacherBtn.classList.remove('flex');
+        }
 
         AppRouter.showView('summary');
       }
@@ -2822,7 +3138,7 @@
 
     /**
      * =========================================================================
-     * TEACHER RECAP CONTROLLER
+     * TEACHER RECAP CONTROLLER (STRICTLY TEACHER-ONLY)
      * =========================================================================
      */
     const TeacherController = {
@@ -2831,31 +3147,32 @@
       init() {
         document.getElementById('filter-kelas').addEventListener('change', () => this.renderTableOnly());
         document.getElementById('filter-game').addEventListener('change', () => this.renderTableOnly());
+        document.getElementById('filter-kode').addEventListener('change', () => this.renderTableOnly());
         document.getElementById('filter-search-nama').addEventListener('input', () => this.renderTableOnly());
 
         document.getElementById('btn-clear-filters').addEventListener('click', () => {
           document.getElementById('filter-kelas').value = 'ALL';
           document.getElementById('filter-game').value = 'ALL';
+          document.getElementById('filter-kode').value = 'ALL';
           document.getElementById('filter-search-nama').value = '';
           this.renderTableOnly();
         });
 
         document.getElementById('select-all-rows').addEventListener('change', (e) => {
+          if (!StorageManager.isTeacher()) return;
           const checked = e.target.checked;
           const visible = this.getFilteredRecords();
           this.selectedIds.clear();
-          if (checked) {
-            visible.forEach((r) => this.selectedIds.add(r.id));
-          }
+          if (checked) visible.forEach((r) => this.selectedIds.add(r.id));
           this.renderTableOnly();
         });
 
         document.getElementById('btn-delete-selected').addEventListener('click', async () => {
-          if (this.selectedIds.size === 0) return;
+          if (!StorageManager.isTeacher() || this.selectedIds.size === 0) return;
           const pinNeeded = StorageManager.isPinLockEnabled();
           const ok = await openModal({
             title: 'Hapus Data Terpilih',
-            message: `Anda akan menghapus ${this.selectedIds.size} baris catatan hasil latihan siswa secara permanen.`,
+            message: `Anda akan menghapus ${this.selectedIds.size} baris catatan hasil latihan secara permanen.`,
             confirmText: 'Hapus Terpilih',
             danger: true,
             pinRequired: pinNeeded
@@ -2869,6 +3186,7 @@
         });
 
         document.getElementById('btn-reset-all-data').addEventListener('click', async () => {
+          if (!StorageManager.isTeacher()) return;
           const all = StorageManager.getRecords();
           if (all.length === 0) {
             showToast('Belum ada data tersimpan untuk direset.', 'info');
@@ -2877,7 +3195,7 @@
           const pinNeeded = StorageManager.isPinLockEnabled();
           const ok = await openModal({
             title: 'Reset Semua Data Rekap',
-            message: `Seluruh ${all.length} catatan nilai siswa di browser ini akan dihapus permanen. Pastikan Anda sudah mengunduh Excel/PDF jika perlu.`,
+            message: `Seluruh ${all.length} catatan nilai di browser ini akan dihapus permanen. Pastikan Anda sudah mengunduh Excel/PDF jika perlu.`,
             confirmText: 'Ya, Reset Semua',
             danger: true,
             pinRequired: pinNeeded
@@ -2891,17 +3209,19 @@
         });
 
         document.getElementById('btn-seed-demo').addEventListener('click', () => {
+          if (!StorageManager.isTeacher()) return;
           const count = StorageManager.seedDemoData();
-          showToast(`${count} data contoh sesi siswa ditambahkan.`, 'success');
+          showToast(`${count} data contoh siswa ditambahkan.`, 'success');
           this.render();
         });
 
         document.getElementById('toggle-pin-lock-btn').addEventListener('click', async () => {
+          if (!StorageManager.isTeacher()) return;
           const currentlyLocked = StorageManager.isPinLockEnabled();
           if (!currentlyLocked) {
             StorageManager.setPinLockEnabled(true);
             this.updatePinBadge();
-            showToast('Kunci PIN (1234) diaktifkan untuk aksi hapus/reset.', 'info');
+            showToast('Kunci PIN diaktifkan untuk aksi hapus/reset.', 'info');
           } else {
             const ok = await openModal({
               title: 'Matikan Kunci PIN Guru',
@@ -2917,14 +3237,29 @@
           }
         });
 
-        document.getElementById('btn-export-excel').addEventListener('click', () => this.exportExcel());
-        document.getElementById('btn-export-pdf').addEventListener('click', () => this.exportPrintPdf());
+        document.getElementById('btn-export-excel').addEventListener('click', () => {
+          if (!StorageManager.isTeacher()) {
+            showToast('Ekspor Excel khusus Akun Guru.', 'warning');
+            return;
+          }
+          this.exportExcel();
+        });
+
+        document.getElementById('btn-export-pdf').addEventListener('click', () => {
+          if (!StorageManager.isTeacher()) {
+            showToast('Cetak / PDF rekap khusus Akun Guru.', 'warning');
+            return;
+          }
+          this.exportPrintPdf();
+        });
       },
 
       updatePinBadge() {
         const locked = StorageManager.isPinLockEnabled();
         const badge = document.getElementById('pin-status-badge');
         const btn = document.getElementById('toggle-pin-lock-btn');
+        const pinDisp = document.getElementById('teacher-active-pin-display');
+        if (pinDisp) pinDisp.textContent = StorageManager.getTeacherPin();
         if (!badge || !btn) return;
 
         if (locked) {
@@ -2938,39 +3273,50 @@
         }
       },
 
-      populateClassFilter() {
-        const select = document.getElementById('filter-kelas');
-        const currentVal = select.value;
+      populateFilters() {
         const records = StorageManager.getRecords();
+
+        const kelasSelect = document.getElementById('filter-kelas');
+        const curKelas = kelasSelect.value;
         const uniqueClasses = Array.from(
           new Set(records.map((r) => (r.kelas || '').trim()).filter(Boolean))
         ).sort((a, b) => a.localeCompare(b, 'id'));
-
-        select.innerHTML = '<option value="ALL">Semua Kelas</option>';
+        kelasSelect.innerHTML = '<option value="ALL">Semua Kelas</option>';
         uniqueClasses.forEach((cls) => {
           const opt = document.createElement('option');
           opt.value = cls;
           opt.textContent = cls;
-          select.appendChild(opt);
+          kelasSelect.appendChild(opt);
         });
+        kelasSelect.value = Array.from(kelasSelect.options).some((o) => o.value === curKelas) ? curKelas : 'ALL';
 
-        if (Array.from(select.options).some((o) => o.value === currentVal)) {
-          select.value = currentVal;
-        } else {
-          select.value = 'ALL';
-        }
+        const kodeSelect = document.getElementById('filter-kode');
+        const curKode = kodeSelect.value;
+        const uniqueCodes = Array.from(
+          new Set(records.map((r) => (r.kodeSesi || '').trim()).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b, 'id'));
+        kodeSelect.innerHTML = '<option value="ALL">Semua Kode</option>';
+        uniqueCodes.forEach((kd) => {
+          const opt = document.createElement('option');
+          opt.value = kd;
+          opt.textContent = kd;
+          kodeSelect.appendChild(opt);
+        });
+        kodeSelect.value = Array.from(kodeSelect.options).some((o) => o.value === curKode) ? curKode : 'ALL';
       },
 
       getFilteredRecords() {
         const kelasFilter = document.getElementById('filter-kelas').value;
         const gameFilter = document.getElementById('filter-game').value;
+        const kodeFilter = document.getElementById('filter-kode').value;
         const query = (document.getElementById('filter-search-nama').value || '').trim().toLowerCase();
 
         return StorageManager.getRecords().filter((r) => {
           if (kelasFilter !== 'ALL' && (r.kelas || '') !== kelasFilter) return false;
           if (gameFilter !== 'ALL' && r.gameKey !== gameFilter) return false;
+          if (kodeFilter !== 'ALL' && (r.kodeSesi || '') !== kodeFilter) return false;
           if (query) {
-            const hay = `${r.nama || ''} ${r.absen || ''} ${r.kelas || ''}`.toLowerCase();
+            const hay = `${r.nama || ''} ${r.absen || ''} ${r.kelas || ''} ${r.kodeSesi || ''}`.toLowerCase();
             if (!hay.includes(query)) return false;
           }
           return true;
@@ -2978,12 +3324,14 @@
       },
 
       render() {
+        if (!StorageManager.isTeacher()) return;
         this.updatePinBadge();
-        this.populateClassFilter();
+        this.populateFilters();
         this.renderTableOnly();
       },
 
       renderTableOnly() {
+        if (!StorageManager.isTeacher()) return;
         const filtered = this.getFilteredRecords();
 
         const totalSessions = filtered.length;
@@ -3031,19 +3379,14 @@
             return `
               <tr class="hover:bg-amber-50/40 transition">
                 <td class="py-3 pl-4 pr-2 no-print">
-                  <input
-                    type="checkbox"
-                    data-row-id="${escapeHtml(r.id)}"
-                    ${isChecked}
-                    class="row-checkbox rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
-                    aria-label="Pilih baris ${i + 1}"
-                  />
+                  <input type="checkbox" data-row-id="${escapeHtml(r.id)}" ${isChecked} class="row-checkbox rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer" aria-label="Pilih baris ${i + 1}" />
                 </td>
                 <td class="py-3 px-3 font-mono-num text-xs text-slate-500">${i + 1}</td>
                 <td class="py-3 px-3 font-mono-num text-xs text-slate-600 whitespace-nowrap">${escapeHtml(formatIndonesianDateTime(r.timestamp))}</td>
                 <td class="py-3 px-3 font-bold text-slate-900">${escapeHtml(r.nama)}</td>
                 <td class="py-3 px-3 font-mono-num text-xs font-bold text-teal-800 whitespace-nowrap">${escapeHtml(r.kelas)}</td>
                 <td class="py-3 px-3 font-mono-num text-xs text-slate-600">${escapeHtml(r.absen || '-')}</td>
+                <td class="py-3 px-3 font-mono-num text-xs font-bold text-violet-800 whitespace-nowrap">${escapeHtml(r.kodeSesi || '-')}</td>
                 <td class="py-3 px-3 text-xs font-semibold text-slate-700">${escapeHtml(getShortGameName(r.gameKey))}</td>
                 <td class="py-3 px-3 text-center font-mono-num text-xs whitespace-nowrap">
                   <span class="text-emerald-700 font-extrabold">${r.benar}</span>
@@ -3080,6 +3423,7 @@
           'Nama Lengkap': r.nama,
           'Kelas / Jurusan': r.kelas,
           'No. Absen / NIS': r.absen || '-',
+          'Kode Sesi': r.kodeSesi || '-',
           'Guru Pengampu': `${TEACHER_INFO.name} (${TEACHER_INFO.subject})`,
           Game: getShortGameName(r.gameKey),
           Benar: r.benar,
@@ -3097,20 +3441,9 @@
           if (typeof XLSX !== 'undefined') {
             const ws = XLSX.utils.json_to_sheet(rowsForSheet);
             ws['!cols'] = [
-              { wch: 5 },
-              { wch: 20 },
-              { wch: 26 },
-              { wch: 15 },
-              { wch: 14 },
-              { wch: 34 },
-              { wch: 26 },
-              { wch: 8 },
-              { wch: 8 },
-              { wch: 11 },
-              { wch: 13 },
-              { wch: 12 },
-              { wch: 15 },
-              { wch: 15 }
+              { wch: 5 }, { wch: 20 }, { wch: 26 }, { wch: 15 }, { wch: 14 },
+              { wch: 16 }, { wch: 34 }, { wch: 26 }, { wch: 8 }, { wch: 8 },
+              { wch: 11 }, { wch: 13 }, { wch: 12 }, { wch: 15 }, { wch: 15 }
             ];
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Rekap Verbal Lab');
@@ -3118,9 +3451,7 @@
             showToast('File Excel (.xlsx) berhasil diunduh!', 'success');
             return;
           }
-        } catch (err) {
-          // Fallback to UTF-8 CSV with BOM
-        }
+        } catch (err) {}
 
         const headers = Object.keys(rowsForSheet[0]);
         const csvLines = [
@@ -3151,11 +3482,14 @@
 
         const kelasVal = document.getElementById('filter-kelas').value;
         const gameVal = document.getElementById('filter-game').value;
+        const kodeVal = document.getElementById('filter-kode').value;
         const searchVal = document.getElementById('filter-search-nama').value.trim();
 
-        const parts = [];
-        parts.push(kelasVal === 'ALL' ? 'Semua Kelas' : `Kelas: ${kelasVal}`);
-        parts.push(gameVal === 'ALL' ? 'Semua Game' : `Game: ${getShortGameName(gameVal)}`);
+        const parts = [
+          kelasVal === 'ALL' ? 'Semua Kelas' : `Kelas: ${kelasVal}`,
+          gameVal === 'ALL' ? 'Semua Game' : `Game: ${getShortGameName(gameVal)}`,
+          kodeVal === 'ALL' ? 'Semua Kode' : `Kode: ${kodeVal}`
+        ];
         if (searchVal) parts.push(`Pencarian: "${searchVal}"`);
 
         document.getElementById('print-date-time').textContent = new Date().toLocaleString('id-ID', {
@@ -3174,8 +3508,22 @@
      * =========================================================================
      */
     document.addEventListener('DOMContentLoaded', () => {
+      StorageManager.ensureTeacherAuthConfig();
+
+      // Check URL query parameter ?kode=... for quick student session code join
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = params.get('kode');
+        if (urlCode && urlCode.trim()) {
+          const savedCode = StorageManager.setSessionCode(urlCode);
+          const studentCodeInput = document.getElementById('input-student-session-code');
+          if (studentCodeInput) studentCodeInput.value = savedCode;
+        }
+      } catch (e) {}
+
       SoundFX.init();
       IdentityController.init();
+      ShareCodeModal.init();
       TeacherController.init();
 
       document.getElementById('sound-toggle-btn').addEventListener('click', () => {
@@ -3183,16 +3531,72 @@
       });
 
       document.getElementById('brand-home-btn').addEventListener('click', () => {
-        const student = StorageManager.getStudent();
-        AppRouter.showView(student ? 'hub' : 'identity');
+        if (StorageManager.isTeacher()) {
+          AppRouter.showView('hub');
+        } else {
+          const student = StorageManager.getStudent();
+          AppRouter.showView(student ? 'hub' : 'identity');
+        }
       });
 
       document.getElementById('nav-hub-btn').addEventListener('click', () => {
+        if (StorageManager.isTeacher()) {
+          AppRouter.showView('hub');
+        } else {
+          const student = StorageManager.getStudent();
+          AppRouter.showView(student ? 'hub' : 'identity');
+        }
+      });
+
+      document.getElementById('open-teacher-login-btn').addEventListener('click', () => {
+        AppRouter.showView('teacherLogin');
+      });
+
+      document.getElementById('hub-open-teacher-login-btn').addEventListener('click', () => {
+        AppRouter.showView('teacherLogin');
+      });
+
+      document.getElementById('teacher-login-back-btn').addEventListener('click', () => {
+        StorageManager.setRole('student');
         const student = StorageManager.getStudent();
         AppRouter.showView(student ? 'hub' : 'identity');
       });
 
-      document.getElementById('nav-teacher-btn').addEventListener('click', () => {
+      document.getElementById('header-teacher-logout-btn').addEventListener('click', () => {
+        StorageManager.setRole('student');
+        showToast('Keluar dari Akun Guru. Kembali ke Mode Siswa.', 'info');
+        const student = StorageManager.getStudent();
+        AppRouter.showView(student ? 'hub' : 'identity');
+      });
+
+      document.getElementById('header-share-code-btn').addEventListener('click', () => {
+        ShareCodeModal.open(AppRouter.currentView === 'game' ? GameEngine.getCurrentGameKey() : null);
+      });
+
+      document.getElementById('hub-share-code-btn').addEventListener('click', () => {
+        ShareCodeModal.open(null);
+      });
+
+      document.getElementById('game-share-code-btn').addEventListener('click', () => {
+        ShareCodeModal.open(GameEngine.getCurrentGameKey());
+      });
+
+      document.getElementById('summary-share-btn').addEventListener('click', () => {
+        ShareCodeModal.open(GameEngine.getCurrentGameKey());
+      });
+
+      document.getElementById('teacher-open-share-btn').addEventListener('click', () => {
+        ShareCodeModal.open(null);
+      });
+
+      document.querySelectorAll('[data-teacher-share-game]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const gk = btn.getAttribute('data-teacher-share-game');
+          ShareCodeModal.open(gk);
+        });
+      });
+
+      document.getElementById('header-teacher-recap-btn').addEventListener('click', () => {
         AppRouter.showView('teacher');
       });
 
@@ -3205,12 +3609,14 @@
       });
 
       document.getElementById('edit-identity-btn').addEventListener('click', () => {
+        StorageManager.setRole('student');
         const student = StorageManager.getStudent();
         if (student) {
           document.getElementById('input-nama').value = student.nama || '';
           document.getElementById('input-kelas').value = student.kelas || '';
           document.getElementById('input-absen').value = student.absen || '';
         }
+        document.getElementById('input-student-session-code').value = StorageManager.getSessionCode();
         AppRouter.showView('identity');
       });
 
@@ -3225,15 +3631,12 @@
         GameEngine.stopTimer();
         const ok = await openModal({
           title: 'Keluar dari Sesi Latihan?',
-          message: 'Progres ronde yang sedang berjalan tidak akan disimpan ke rekap jika keluar sebelum selesai.',
+          message: 'Progres ronde yang sedang berjalan tidak akan disimpan jika keluar sebelum selesai.',
           confirmText: 'Ya, Keluar ke Hub',
           cancelText: 'Lanjut Main'
         });
-        if (ok) {
-          AppRouter.showView('hub');
-        } else {
-          AppRouter.showView('game');
-        }
+        if (ok) AppRouter.showView('hub');
+        else AppRouter.showView('game');
       });
 
       document.getElementById('next-question-btn').addEventListener('click', () => {
@@ -3254,11 +3657,16 @@
         AppRouter.showView('teacher');
       });
 
-      const existingStudent = StorageManager.getStudent();
-      if (existingStudent && existingStudent.nama && existingStudent.kelas) {
+      // Initial landing route based on role & saved student
+      if (StorageManager.isTeacher()) {
         AppRouter.showView('hub');
       } else {
-        AppRouter.showView('identity');
+        const existingStudent = StorageManager.getStudent();
+        if (existingStudent && existingStudent.nama && existingStudent.kelas) {
+          AppRouter.showView('hub');
+        } else {
+          AppRouter.showView('identity');
+        }
       }
     });
   </script>
